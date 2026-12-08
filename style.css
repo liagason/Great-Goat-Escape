@@ -34,6 +34,7 @@
 *::before,
 *::after {
     box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
 }
 
 html,
@@ -454,7 +455,16 @@ body {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
     touch-action: manipulation;
     user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    outline: none;
     transition: transform 90ms ease, background-color 90ms ease;
+}
+
+.touch-btn:focus-visible {
+    outline: 2px solid #1c1917;
+    outline-offset: 2px;
 }
 
 .touch-btn:active {
@@ -472,24 +482,16 @@ body {
     display: block;
 }
 
-.touch-btn-primary {
+.touch-btn-primary,
+.touch-btn-special {
     background: rgba(28, 25, 23, 0.8);
     color: #fafaf9;
     border-color: rgba(255, 255, 255, 0.35);
 }
 
-.touch-btn-primary:active {
-    background: rgba(28, 25, 23, 0.94);
-}
-
-.touch-btn-special {
-    background: rgba(59, 7, 100, 0.82);
-    color: #f5f3ff;
-    border-color: rgba(196, 181, 253, 0.55);
-}
-
+.touch-btn-primary:active,
 .touch-btn-special:active {
-    background: rgba(59, 7, 100, 0.95);
+    background: rgba(28, 25, 23, 0.94);
 }
 
 /* Native Modal Dialogs (Modern Web Guidance compliant) */
