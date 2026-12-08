@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Great Goat Escape</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M11 10C9 5 6 3 4 4M21 10C23 5 26 3 28 4' fill='none' stroke='%2344403c' stroke-width='3.6' stroke-linecap='round'/%3E%3Cpath d='M11 10C9 5 6 3 4 4M21 10C23 5 26 3 28 4' fill='none' stroke='%23a8a29e' stroke-width='1.9' stroke-linecap='round'/%3E%3Cellipse cx='6.5' cy='14.5' rx='4.2' ry='2.1' transform='rotate(-22 6.5 14.5)' fill='%23e7e5e4' stroke='%2344403c' stroke-width='1.5'/%3E%3Cellipse cx='25.5' cy='14.5' rx='4.2' ry='2.1' transform='rotate(22 25.5 14.5)' fill='%23e7e5e4' stroke='%2344403c' stroke-width='1.5'/%3E%3Cpath d='M13.5 26L16 30.5L18.5 26Z' fill='%23d6d3d1' stroke='%2344403c' stroke-width='1.3' stroke-linejoin='round'/%3E%3Cpath d='M8.5 15.5C8.5 10.5 11.8 8 16 8s7.5 2.5 7.5 7.5c0 4.5-2.6 10.5-7.5 10.5s-7.5-6-7.5-10.5Z' fill='%23fafaf9' stroke='%2344403c' stroke-width='1.7'/%3E%3Cellipse cx='16' cy='21.5' rx='5.2' ry='3.8' fill='%23fde8d4' stroke='%2344403c' stroke-width='1.3'/%3E%3Ccircle cx='12.3' cy='14.5' r='1.7' fill='%231c1917'/%3E%3Ccircle cx='19.7' cy='14.5' r='1.7' fill='%231c1917'/%3E%3Ccircle cx='12.8' cy='13.9' r='0.55' fill='%23ffffff'/%3E%3Ccircle cx='20.2' cy='13.9' r='0.55' fill='%23ffffff'/%3E%3Ccircle cx='14.2' cy='21' r='0.8' fill='%2344403c'/%3E%3Ccircle cx='17.8' cy='21' r='0.8' fill='%2344403c'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+    <div id="game-root" class="game-root" data-phase="menu">
+        <canvas id="game-canvas" aria-label="Great Goat Escape - Παιχνίδι μαθηματικών με ερωτήσεις και ξύλινα κουτιά"></canvas>
+
+        <!-- Top HUD -->
+        <header class="hud-bar" aria-label="Πληροφορίες παιχνιδιού">
+            <div class="hud-group">
+                <div class="hud-pill">
+                    <span id="hud-player-label" class="hud-label">Παίκτρια</span>
+                    <strong id="hud-character" class="hud-value">Helena</strong>
+                </div>
+                <div class="hud-pill">
+                    <span class="hud-label">Πόντοι</span>
+                    <strong id="hud-score" class="hud-value tabular">0</strong>
+                </div>
+                <div class="hud-pill">
+                    <span class="hud-label">Χρόνος</span>
+                    <strong id="hud-time" class="hud-value tabular">2:00</strong>
+                </div>
+            </div>
+
+            <div class="hud-actions">
+                <button id="hud-rotate-btn" type="button" class="hud-btn hud-icon-btn hud-mobile-only" aria-label="Περιστροφή οθόνης" title="Περιστροφή οθόνης">
+                    <svg viewBox="0 0 24 24" class="hud-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                        <path d="M3 3v5h5"></path>
+                        <rect x="8" y="9" width="8" height="12" rx="1.5"></rect>
+                    </svg>
+                </button>
+                <button id="hud-help-btn" type="button" class="hud-btn hud-icon-btn" aria-label="Βοήθεια" title="Βοήθεια">
+                    <svg viewBox="0 0 24 24" class="hud-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                    </svg>
+                </button>
+                <button id="hud-fullscreen-btn" type="button" class="hud-btn hud-icon-btn" aria-label="Πλήρης οθόνη" title="Πλήρης οθόνη" aria-pressed="false">
+                    <svg viewBox="0 0 24 24" class="hud-icon icon-fs-enter" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="15 3 21 3 21 9"></polyline>
+                        <polyline points="9 21 3 21 3 15"></polyline>
+                        <line x1="21" y1="3" x2="14" y2="10"></line>
+                        <line x1="3" y1="21" x2="10" y2="14"></line>
+                    </svg>
+                    <svg viewBox="0 0 24 24" class="hud-icon icon-fs-exit" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                        <polyline points="4 14 10 14 10 20"></polyline>
+                        <polyline points="20 10 14 10 14 4"></polyline>
+                        <line x1="14" y1="10" x2="21" y2="3"></line>
+                        <line x1="3" y1="21" x2="10" y2="14"></line>
+                    </svg>
+                </button>
+                <button id="hud-menu-btn" type="button" class="hud-btn hud-icon-btn" aria-label="Μενού" title="Μενού">
+                    <svg viewBox="0 0 24 24" class="hud-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"></path>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Top-center Math Question Banner -->
+        <div id="question-banner" class="question-banner" hidden aria-live="polite">
+            <div class="question-center">
+                <div id="question-text" class="question-text">3 + ___ = 10</div>
+            </div>
+            <span id="question-extra-badge" class="question-extra-badge" hidden>EXTRA CREDIT &bull; +50</span>
+        </div>
+
+        <!-- Center Countdown -->
+        <div id="countdown-display" class="countdown-display" hidden aria-live="assertive">3</div>
+        <div id="rotate-toast" class="rotate-toast" hidden role="status" aria-live="polite"></div>
+
+        <!-- Touch / Small Screen Controls -->
+        <div id="touch-controls" class="touch-controls" aria-label="Χειρισμός αφής">
+            <div class="touch-pad">
+                <button id="touch-left" type="button" class="touch-btn" aria-label="Αριστερά">
+                    <svg class="touch-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                </button>
+                <button id="touch-right" type="button" class="touch-btn" aria-label="Δεξιά">
+                    <svg class="touch-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="9 18 15 12 9 6"></polyline>
+                    </svg>
+                </button>
+            </div>
+            <div class="touch-pad">
+                <button id="touch-jump" type="button" class="touch-btn" aria-label="Άλμα">
+                    <svg class="touch-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="18 15 12 9 6 15"></polyline>
+                    </svg>
+                </button>
+                <div class="touch-action-stack">
+                    <button id="touch-special" type="button" class="touch-btn touch-btn-special" aria-label="Ειδική κίνηση" hidden>X</button>
+                    <button id="touch-open" type="button" class="touch-btn touch-btn-primary" aria-label="Άνοιγμα κουτιού">A</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 1: Choose Player -->
+    <dialog id="player-dialog" class="game-dialog" closedby="none" aria-labelledby="player-dialog-title">
+        <div class="dialog-inner">
+            <div class="dialog-header">
+                <div>
+                    <p class="dialog-kicker">Great Goat Escape • Βήμα 1 από 2</p>
+                    <h1 id="player-dialog-title" class="dialog-title">Διάλεξε παίκτη</h1>
+                    <p class="dialog-subtitle">Επίλεξε χαρακτήρα για να ξεκινήσεις το παιχνίδι.</p>
+                </div>
+                <button type="button" class="icon-btn" data-open-settings aria-label="Ρυθμίσεις παιχνιδιού" title="Ρυθμίσεις">
+                    <svg viewBox="0 0 24 24" class="hud-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="character-grid">
+                <button type="button" class="character-card" data-select-character="helena" autofocus>
+                    <canvas data-portrait="helena" class="portrait-canvas" width="88" height="94" aria-hidden="true"></canvas>
+                    <div class="character-info">
+                        <span class="character-name">Helena</span>
+                        <span class="character-desc">8 ετών • Της αρέσει ο χορός, η γυμναστική &amp; τα μαθηματικά</span>
+                    </div>
+                </button>
+
+                <button type="button" class="character-card" data-select-character="antonella">
+                    <canvas data-portrait="antonella" class="portrait-canvas" width="88" height="94" aria-hidden="true"></canvas>
+                    <div class="character-info">
+                        <span class="character-name">Antonella</span>
+                        <span class="character-desc">8 ετών • Της αρέσει η ιστορία, η ζωγραφική &amp; τα ζωάκια</span>
+                    </div>
+                </button>
+
+                <button type="button" class="character-card" data-select-character="john">
+                    <canvas data-portrait="john" class="portrait-canvas" width="88" height="94" aria-hidden="true"></canvas>
+                    <div class="character-info">
+                        <span class="character-name">John</span>
+                        <span class="character-desc">8 ετών • Του αρέσει το ποδόσφαιρο, η θάλασσα &amp; τα μαθηματικά</span>
+                    </div>
+                </button>
+
+                <button type="button" class="character-card" data-select-character="michael">
+                    <canvas data-portrait="michael" class="portrait-canvas" width="88" height="94" aria-hidden="true"></canvas>
+                    <div class="character-info">
+                        <span class="character-name">Michael</span>
+                        <span class="character-desc">8 ετών • Του αρέσει το beach volley, το κολύμπι &amp; οι γρίφοι</span>
+                    </div>
+                </button>
+
+                <button type="button" class="character-card" data-select-character="sandy">
+                    <canvas data-portrait="sandy" class="portrait-canvas" width="88" height="94" aria-hidden="true"></canvas>
+                    <div class="character-info">
+                        <span class="character-name">Sandy</span>
+                        <span class="character-desc">8 ετών • Της αρέσουν τα LEGO, τα βιβλία &amp; η μουσική</span>
+                    </div>
+                </button>
+
+                <button type="button" class="character-card" data-select-character="emily">
+                    <canvas data-portrait="emily" class="portrait-canvas" width="88" height="94" aria-hidden="true"></canvas>
+                    <div class="character-info">
+                        <span class="character-name">Emily</span>
+                        <span class="character-desc">8 ετών • Της αρέσει το θέατρο, οι επιστήμες &amp; τα παζλ</span>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- Modal 2: Choose Level -->
+    <dialog id="level-dialog" class="game-dialog" closedby="none" aria-labelledby="level-dialog-title">
+        <div class="dialog-inner">
+            <div class="dialog-header">
+                <div class="dialog-header-with-avatar">
+                    <canvas id="level-chosen-player" class="portrait-mini" width="64" height="68" aria-hidden="true"></canvas>
+                    <div>
+                        <p class="dialog-kicker">Βήμα 2 από 2</p>
+                        <h1 id="level-dialog-title" class="dialog-title">Διάλεξε επίπεδο</h1>
+                        <p class="dialog-subtitle">Επίλεξε ενότητα ασκήσεων και πάτησε Έναρξη.</p>
+                    </div>
+                </div>
+                <button type="button" class="icon-btn" data-open-settings aria-label="Ρυθμίσεις παιχνιδιού" title="Ρυθμίσεις">
+                    <svg viewBox="0 0 24 24" class="hud-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <div id="level-list" class="level-list"></div>
+
+            <div class="dialog-footer">
+                <button id="level-back-btn" type="button" class="btn btn-outline">Πίσω</button>
+                <div class="footer-right">
+                    <button id="level-start-btn" type="button" class="btn btn-primary" autofocus>Έναρξη</button>
+                </div>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- Modal 3: Settings -->
+    <dialog id="settings-dialog" class="game-dialog" closedby="any" aria-labelledby="settings-dialog-title">
+        <div class="dialog-inner">
+            <div class="dialog-header">
+                <div>
+                    <h1 id="settings-dialog-title" class="dialog-title">Ρυθμίσεις</h1>
+                    <p class="dialog-subtitle">Προσάρμοσε τη διάρκεια του γύρου και τις επιλογές.</p>
+                </div>
+            </div>
+
+            <div class="settings-body">
+                <div class="setting-row">
+                    <div class="setting-head">
+                        <label for="setting-duration" class="setting-label">Διάρκεια παιχνιδιού</label>
+                        <strong id="setting-duration-label" class="setting-value">2 λεπτά</strong>
+                    </div>
+                    <input id="setting-duration" type="range" min="1" max="10" step="1" value="2" class="setting-range" autofocus>
+                    <div class="preset-row">
+                        <button type="button" class="preset-btn" data-duration-preset="1">1'</button>
+                        <button type="button" class="preset-btn" data-duration-preset="2">2'</button>
+                        <button type="button" class="preset-btn" data-duration-preset="3">3'</button>
+                        <button type="button" class="preset-btn" data-duration-preset="5">5'</button>
+                        <button type="button" class="preset-btn" data-duration-preset="10">10'</button>
+                    </div>
+                </div>
+
+                <label class="setting-toggle">
+                    <input id="setting-bonus-time" type="checkbox">
+                    <span>
+                        <strong>+10 δευτερόλεπτα ανά 100 πόντους</strong>
+                        <small>Κάθε φορά που φτάνεις σε νέα εκατοντάδα (100, 200, ...), κερδίζεις +10 δευτερόλεπτα.</small>
+                    </span>
+                </label>
+
+                <label class="setting-toggle">
+                    <input id="setting-sound" type="checkbox" checked>
+                    <span>
+                        <strong>Ήχοι παιχνιδιού</strong>
+                        <small>Απαλά ηχητικά εφέ για άλματα, κουτιά και απαντήσεις.</small>
+                    </span>
+                </label>
+            </div>
+
+            <div class="dialog-footer">
+                <button id="settings-cancel-btn" type="button" class="btn btn-outline">Ακύρωση</button>
+                <button id="settings-save-btn" type="button" class="btn btn-primary">Αποθήκευση</button>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- Modal 4: Help -->
+    <dialog id="help-dialog" class="game-dialog" closedby="any" aria-labelledby="help-dialog-title">
+        <div class="dialog-inner">
+            <div class="dialog-header">
+                <div>
+                    <h1 id="help-dialog-title" class="dialog-title">Βοήθεια χειρισμού</h1>
+                    <p id="help-dialog-subtitle" class="dialog-subtitle">Κουμπιά ελέγχου για τον χαρακτήρα σου.</p>
+                </div>
+            </div>
+
+            <div class="help-controls-list">
+                <div class="help-control-row">
+                    <div class="help-control-keys">
+                        <kbd>◀</kbd>
+                        <kbd>▶</kbd>
+                    </div>
+                    <span class="help-control-desc">Κίνηση αριστερά και δεξιά</span>
+                </div>
+                <div class="help-control-row">
+                    <div class="help-control-keys">
+                        <kbd>▲</kbd>
+                        <span class="help-or">/</span>
+                        <kbd>Space</kbd>
+                    </div>
+                    <span class="help-control-desc">Άλμα πάνω από κουτιά</span>
+                </div>
+                <div class="help-control-row">
+                    <div class="help-control-keys">
+                        <kbd>A</kbd>
+                    </div>
+                    <span class="help-control-desc">Άνοιγμα κουτιού (όταν στέκεσαι δίπλα και το κοιτάς)</span>
+                </div>
+                <div id="help-antonella-extra" class="help-control-row help-control-special" hidden>
+                    <div class="help-control-keys">
+                        <kbd>X</kbd>
+                    </div>
+                    <span class="help-control-desc">Το άσπρο κουνελάκι βγαίνει από τη σχολική τσάντα και παίζεις με αυτό. Πάτα ξανά X για να επιστρέψει.</span>
+                </div>
+                <div id="help-sandy-extra" class="help-control-row help-control-special" hidden>
+                    <div class="help-control-keys">
+                        <kbd>X</kbd>
+                    </div>
+                    <span class="help-control-desc">Χορευτικό άλμα: Η Sandy πηδάει πιο ψηλά χορεύοντας στον αέρα και σπάει κουτιά χωρίς να χτυπάει!</span>
+                </div>
+            </div>
+
+            <div class="dialog-footer">
+                <span></span>
+                <button id="help-close-btn" type="button" class="btn btn-primary" autofocus>Κλείσιμο</button>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- Modal 5: Game Over -->
+    <dialog id="gameover-dialog" class="game-dialog" closedby="none" aria-labelledby="gameover-title">
+        <div class="dialog-inner gameover-inner">
+            <canvas id="gameover-portrait" class="portrait-canvas gameover-portrait" width="110" height="116" aria-hidden="true"></canvas>
+            <h1 id="gameover-title" class="dialog-title">Τέλος χρόνου!</h1>
+            <p class="dialog-subtitle">Μπράβο! Δες τη βαθμολογία σου σε αυτόν τον γύρο.</p>
+
+            <div class="stats-grid">
+                <div class="stat-box is-points">
+                    <div class="stat-icon-wrap" aria-hidden="true">
+                        <svg viewBox="0 0 32 32" class="stat-icon">
+                            <path d="M10 6h12v7c0 3.6-2.5 6.4-6 6.8c-3.5-.4-6-3.2-6-6.8V6Z" fill="#fde047" stroke="#44403c" stroke-width="1.6" stroke-linejoin="round"/>
+                            <path d="M10 8H6.5c-.8 0-1.5.7-1.5 1.5c0 2.5 1.8 4.4 5 4.8" fill="none" stroke="#44403c" stroke-width="1.5" stroke-linecap="round"/>
+                            <path d="M22 8h3.5c.8 0 1.5.7 1.5 1.5c0 2.5-1.8 4.4-5 4.8" fill="none" stroke="#44403c" stroke-width="1.5" stroke-linecap="round"/>
+                            <path d="M16 19.8V24" stroke="#44403c" stroke-width="1.8" stroke-linecap="round"/>
+                            <rect x="11" y="24" width="10" height="3.2" rx="1.2" fill="#f59e0b" stroke="#44403c" stroke-width="1.5"/>
+                            <polygon points="16,9 17.1,11.3 19.6,11.6 17.8,13.4 18.2,15.8 16,14.6 13.8,15.8 14.2,13.4 12.4,11.6 14.9,11.3" fill="#ffffff" stroke="#ca8a04" stroke-width="0.9" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <span>Τελικοί πόντοι</span>
+                    <strong id="gameover-score">0</strong>
+                </div>
+                <div class="stat-box is-good">
+                    <div class="stat-icon-wrap" aria-hidden="true">
+                        <svg viewBox="0 0 32 32" class="stat-icon">
+                            <path d="M16 8.5c1-3.4 3.5-4.8 4.8-4.8" fill="none" stroke="#78350f" stroke-width="1.9" stroke-linecap="round"/>
+                            <ellipse cx="21" cy="7.5" rx="4.2" ry="2.2" transform="rotate(-24 21 7.5)" fill="#4ade80" stroke="#44403c" stroke-width="1.3"/>
+                            <path d="M16 9.5c-3.8-1-8.5 1.5-8.5 7.5c0 5.5 3.6 10.5 7.2 10.5c1 0 1.3-.5 1.3-.5s.3.5 1.3.5c3.6 0 7.2-5 7.2-10.5c0-6-4.7-8.5-8.5-7.5Z" fill="#ef4444" stroke="#44403c" stroke-width="1.6" stroke-linejoin="round"/>
+                            <ellipse cx="12.2" cy="14.8" rx="1.8" ry="3.2" transform="rotate(-20 12.2 14.8)" fill="#ffffff" fill-opacity="0.55"/>
+                        </svg>
+                    </div>
+                    <span>Μήλα που μάζεψες</span>
+                    <strong id="gameover-correct">0</strong>
+                </div>
+                <div class="stat-box is-bad">
+                    <div class="stat-icon-wrap" aria-hidden="true">
+                        <svg viewBox="0 0 32 32" class="stat-icon">
+                            <path d="M11 10C9 5 6 3 4 4M21 10C23 5 26 3 28 4" fill="none" stroke="#44403c" stroke-width="3.6" stroke-linecap="round"/>
+                            <path d="M11 10C9 5 6 3 4 4M21 10C23 5 26 3 28 4" fill="none" stroke="#a8a29e" stroke-width="1.9" stroke-linecap="round"/>
+                            <ellipse cx="6.5" cy="14.5" rx="4.2" ry="2.1" transform="rotate(-22 6.5 14.5)" fill="#e7e5e4" stroke="#44403c" stroke-width="1.5"/>
+                            <ellipse cx="25.5" cy="14.5" rx="4.2" ry="2.1" transform="rotate(22 25.5 14.5)" fill="#e7e5e4" stroke="#44403c" stroke-width="1.5"/>
+                            <path d="M13.5 26L16 30.5L18.5 26Z" fill="#d6d3d1" stroke="#44403c" stroke-width="1.3" stroke-linejoin="round"/>
+                            <path d="M8.5 15.5C8.5 10.5 11.8 8 16 8s7.5 2.5 7.5 7.5c0 4.5-2.6 10.5-7.5 10.5s-7.5-6-7.5-10.5Z" fill="#fafaf9" stroke="#44403c" stroke-width="1.7"/>
+                            <ellipse cx="16" cy="21.5" rx="5.2" ry="3.8" fill="#fde8d4" stroke="#44403c" stroke-width="1.3"/>
+                            <circle cx="12.3" cy="14.5" r="1.7" fill="#1c1917"/>
+                            <circle cx="19.7" cy="14.5" r="1.7" fill="#1c1917"/>
+                            <circle cx="12.8" cy="13.9" r="0.55" fill="#ffffff"/>
+                            <circle cx="20.2" cy="13.9" r="0.55" fill="#ffffff"/>
+                            <circle cx="14.2" cy="21" r="0.8" fill="#44403c"/>
+                            <circle cx="17.8" cy="21" r="0.8" fill="#44403c"/>
+                        </svg>
+                    </div>
+                    <span>Κατσίκες που το έσκασαν</span>
+                    <strong id="gameover-wrong">0</strong>
+                </div>
+            </div>
+
+            <div class="dialog-footer">
+                <button id="gameover-change" type="button" class="btn btn-outline">Αλλαγή παίκτη</button>
+                <button id="gameover-play-again" type="button" class="btn btn-primary" autofocus>Παίξε ξανά</button>
+            </div>
+        </div>
+    </dialog>
+
+    <script type="module" src="./js/game.js"></script>
+</body>
+</html>
