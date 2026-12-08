@@ -152,6 +152,7 @@ export function initMathParkGame() {
     const levelDialog = document.getElementById('level-dialog');
     const settingsDialog = document.getElementById('settings-dialog');
     const helpDialog = document.getElementById('help-dialog');
+    const confirmHomeDialog = document.getElementById('confirm-home-dialog');
     const gameoverDialog = document.getElementById('gameover-dialog');
 
     const hudPlayerLabelEl = document.getElementById('hud-player-label');
@@ -174,15 +175,17 @@ export function initMathParkGame() {
     const settingsSoundCheckbox = document.getElementById('setting-sound');
     const settingsSaveBtn = document.getElementById('settings-save-btn');
     const settingsCancelBtn = document.getElementById('settings-cancel-btn');
+    const settingsClearCacheBtn = document.getElementById('settings-clear-cache-btn');
 
     const hudMenuBtn = document.getElementById('hud-menu-btn');
-    const hudRotateBtn = document.getElementById('hud-rotate-btn');
     const hudHelpBtn = document.getElementById('hud-help-btn');
     const hudFullscreenBtn = document.getElementById('hud-fullscreen-btn');
     const rotateToastEl = document.getElementById('rotate-toast');
     const touchSpecialBtn = document.getElementById('touch-special');
 
     const helpCloseBtn = document.getElementById('help-close-btn');
+    const confirmHomeCancelBtn = document.getElementById('confirm-home-cancel-btn');
+    const confirmHomeContinueBtn = document.getElementById('confirm-home-continue-btn');
     const helpAntonellaExtraEl = document.getElementById('help-antonella-extra');
     const helpSandyExtraEl = document.getElementById('help-sandy-extra');
     const helpDialogSubtitleEl = document.getElementById('help-dialog-subtitle');
@@ -225,6 +228,7 @@ export function initMathParkGame() {
     let settingsResumePhase = null;
     let settingsReturnDialog = null;
     let helpResumePhase = null;
+    let homeConfirmResumePhase = null;
 
     const state = {
         phase: 'menu', // 'menu' | 'countdown' | 'playing' | 'paused' | 'gameover'
@@ -847,7 +851,7 @@ export function initMathParkGame() {
     }
 
     function openExclusiveDialog(dialog) {
-        for (const d of [playerDialog, levelDialog, settingsDialog, helpDialog, gameoverDialog]) {
+        for (const d of [playerDialog, levelDialog, settingsDialog, helpDialog, confirmHomeDialog, gameoverDialog]) {
             if (d instanceof HTMLDialogElement && d !== dialog && d.open) {
                 d.close();
             }
@@ -1134,7 +1138,7 @@ export function initMathParkGame() {
     }
 
     function beginRoundCountdown() {
-        for (const d of [playerDialog, levelDialog, settingsDialog, helpDialog, gameoverDialog]) {
+        for (const d of [playerDialog, levelDialog, settingsDialog, helpDialog, confirmHomeDialog, gameoverDialog]) {
             if (d instanceof HTMLDialogElement && d.open) {
                 d.close();
             }
@@ -2487,6 +2491,7 @@ export function initMathParkGame() {
         openExclusiveDialog(playerDialog);
     });
     levelStartBtn?.addEventListener('click', () => {
+        tryPreferLandscapeOnMobile({ fromGesture: true });
         beginRoundCountdown();
     });
 
@@ -2559,6 +2564,39 @@ export function initMathParkGame() {
 
     settingsCancelBtn?.addEventListener('click', () => {
         settingsDialog?.close('cancel');
+    });
+
+    settingsClearCacheBtn?.addEventListener('click', async () => {
+        if (settingsClearCacheBtn instanceof HTMLButtonElement) {
+            settingsClearCacheBtn.disabled = true;
+            settingsClearCacheBtn.textContent = 'Εκκαθάριση...';
+        }
+        try {
+            if ('caches' in window) {
+                const keysList = await caches.keys();
+                await Promise.all(keysList.map((k) => caches.delete(k)));
+            }
+            if ('serviceWorker' in navigator && typeof navigator.serviceWorker.getRegistrations === 'function') {
+                const regs = await navigator.serviceWorker.getRegistrations();
+                await Promise.all(regs.map((r) => r.unregister()));
+            }
+            try {
+                window.localStorage?.clear();
+                window.sessionStorage?.clear();
+            } catch {
+                // Ignore storage access errors in restricted contexts
+            }
+            await Promise.allSettled(
+                ['./index.html', './style.css', './js/game.js', './js/characters.js', './js/scenery.js', './js/levels.js', './js/sketch.js'].map(
+                    (assetPath) => fetch(assetPath, { cache: 'reload' })
+                )
+            );
+        } catch {
+            // Fall through to cache-busted reload
+        }
+        const reloadUrl = new URL(window.location.href);
+        reloadUrl.searchParams.set('v', String(Date.now()));
+        window.location.replace(reloadUrl.toString());
     });
 
     settingsDialog?.addEventListener('close', () => {
@@ -2649,19 +2687,43 @@ export function initMathParkGame() {
         }
     }
 
-    // Rotate screen toggle (mobile)
+    // Rotate screen & default mobile landscape orientation
+    let userChoseOrientation = false;
     let rotateToastTimer = 0;
+
+    function isMobileTouchViewport() {
+        return (
+            window.matchMedia('(hover: none), (pointer: coarse)').matches ||
+            Math.min(window.innerWidth, window.innerHeight) <= 820
+        );
+    }
+
     function showRotateToast(message) {
         if (!(rotateToastEl instanceof HTMLElement)) return;
         rotateToastEl.textContent = message;
         rotateToastEl.hidden = false;
+        if (typeof rotateToastEl.showPopover === 'function') {
+            try {
+                rotateToastEl.showPopover();
+            } catch {
+                // Ignore if already open or unsupported
+            }
+        }
         window.clearTimeout(rotateToastTimer);
         rotateToastTimer = window.setTimeout(() => {
+            if (typeof rotateToastEl.hidePopover === 'function') {
+                try {
+                    rotateToastEl.hidePopover();
+                } catch {
+                    // Ignore
+                }
+            }
             rotateToastEl.hidden = true;
         }, 2200);
     }
 
-    hudRotateBtn?.addEventListener('click', async () => {
+    async function toggleScreenOrientation() {
+        userChoseOrientation = true;
         const isLandscape =
             window.innerWidth > window.innerHeight ||
             String(screen.orientation?.type || '').startsWith('landscape');
@@ -2681,25 +2743,93 @@ export function initMathParkGame() {
                 return;
             }
         } catch {
-            // Fall through to gentle hint when browser denies orientation.lock (e.g., iOS Safari or desktop)
+            // Fall through to gentle hint when browser denies orientation.lock
         }
         showRotateToast(isLandscape ? 'Περίστρεψε τη συσκευή κάθετα' : 'Περίστρεψε τη συσκευή οριζόντια');
-    });
+    }
+
+    async function tryPreferLandscapeOnMobile({ fromGesture = false } = {}) {
+        if (userChoseOrientation || !isMobileTouchViewport() || window.innerHeight <= window.innerWidth) return;
+        try {
+            if (fromGesture && !document.fullscreenElement && document.fullscreenEnabled && document.documentElement.requestFullscreen) {
+                try {
+                    await document.documentElement.requestFullscreen();
+                } catch {
+                    // Continue silently to orientation lock attempt
+                }
+            }
+            if (screen.orientation && typeof screen.orientation.lock === 'function') {
+                await screen.orientation.lock('landscape');
+                updatePlayMetrics();
+                window.requestAnimationFrame(() => updatePlayMetrics());
+            }
+        } catch {
+            // Silently ignore when browser/OS blocks auto-orientation or fullscreen
+        }
+    }
+
+    for (const btn of document.querySelectorAll('[data-rotate-screen]')) {
+        btn.addEventListener('click', () => {
+            toggleScreenOrientation();
+        });
+    }
 
     screen.orientation?.addEventListener?.('change', () => {
         updatePlayMetrics();
         window.requestAnimationFrame(() => updatePlayMetrics());
     });
 
-    // HUD buttons
-    hudHelpBtn?.addEventListener('click', () => openHelpModal());
-    hudMenuBtn?.addEventListener('click', () => {
+    function returnToHomeMenu() {
         state.phase = 'menu';
-        if (questionBannerEl) questionBannerEl.hidden = true;
-        if (countdownEl) countdownEl.hidden = true;
+        if (questionBannerEl) {
+            questionBannerEl.classList.remove('is-correct', 'is-wrong', 'is-extra-credit');
+            questionBannerEl.hidden = true;
+        }
+        if (questionExtraBadgeEl) {
+            questionExtraBadgeEl.hidden = true;
+        }
+        if (countdownEl) {
+            countdownEl.hidden = true;
+        }
         syncPlayerPortraits();
         openExclusiveDialog(playerDialog);
         updateHud();
+    }
+
+    // HUD buttons
+    hudHelpBtn?.addEventListener('click', () => openHelpModal());
+    hudMenuBtn?.addEventListener('click', () => {
+        if (state.phase === 'playing' || state.phase === 'countdown') {
+            keys.left = false;
+            keys.right = false;
+            keys.up = false;
+            keys.jumpQueued = false;
+            homeConfirmResumePhase = state.phase;
+            state.phase = 'paused';
+            updateHud();
+            confirmHomeDialog?.showModal();
+        } else {
+            returnToHomeMenu();
+        }
+    });
+
+    confirmHomeCancelBtn?.addEventListener('click', () => {
+        confirmHomeDialog?.close('cancel');
+    });
+    confirmHomeContinueBtn?.addEventListener('click', () => {
+        confirmHomeDialog?.close('continue');
+    });
+    confirmHomeDialog?.addEventListener('close', () => {
+        const action = confirmHomeDialog.returnValue;
+        confirmHomeDialog.returnValue = '';
+        if (action === 'continue') {
+            homeConfirmResumePhase = null;
+            returnToHomeMenu();
+        } else if (homeConfirmResumePhase) {
+            state.phase = homeConfirmResumePhase;
+            homeConfirmResumePhase = null;
+            updateHud();
+        }
     });
 
     // Game over actions
@@ -2809,6 +2939,7 @@ export function initMathParkGame() {
 
     // Boot sequence
     updatePlayMetrics();
+    tryPreferLandscapeOnMobile({ fromGesture: false });
     renderLevelsList();
     syncPlayerPortraits();
     updateHud();

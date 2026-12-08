@@ -29,7 +29,7 @@
             </div>
 
             <div class="hud-actions">
-                <button id="hud-rotate-btn" type="button" class="hud-btn hud-icon-btn hud-mobile-only" aria-label="Περιστροφή οθόνης" title="Περιστροφή οθόνης">
+                <button id="hud-rotate-btn" type="button" class="hud-btn hud-icon-btn hud-mobile-only" data-rotate-screen aria-label="Περιστροφή οθόνης" title="Περιστροφή οθόνης">
                     <svg viewBox="0 0 24 24" class="hud-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
                         <path d="M3 3v5h5"></path>
@@ -75,6 +75,7 @@
 
         <!-- Center Countdown -->
         <div id="countdown-display" class="countdown-display" hidden aria-live="assertive">3</div>
+        <div id="rotate-toast" class="rotate-toast" popover="manual" hidden role="status" aria-live="polite"></div>
         <div id="rotate-toast" class="rotate-toast" hidden role="status" aria-live="polite"></div>
 
         <!-- Touch / Small Screen Controls -->
@@ -106,11 +107,12 @@
     </div>
 
     <!-- Modal 1: Choose Player -->
-    <dialog id="player-dialog" class="game-dialog" closedby="none" aria-labelledby="player-dialog-title">
+    <dialog id="player-dialog" class="game-dialog has-brand-pill" closedby="none" aria-labelledby="player-dialog-title">
+        <span class="dialog-brand-pill">Great Goat Escape <span class="dialog-version">(v1.0)</span></span>
         <div class="dialog-inner">
             <div class="dialog-header">
                 <div>
-                    <p class="dialog-kicker">Great Goat Escape • Βήμα 1 από 2</p>
+                    <p class="dialog-kicker">Βήμα 1 από 2</p>
                     <h1 id="player-dialog-title" class="dialog-title">Διάλεξε παίκτη</h1>
                     <p class="dialog-subtitle">Επίλεξε χαρακτήρα για να ξεκινήσεις το παιχνίδι.</p>
                 </div>
@@ -175,7 +177,8 @@
     </dialog>
 
     <!-- Modal 2: Choose Level -->
-    <dialog id="level-dialog" class="game-dialog" closedby="none" aria-labelledby="level-dialog-title">
+    <dialog id="level-dialog" class="game-dialog has-brand-pill" closedby="none" aria-labelledby="level-dialog-title">
+        <span class="dialog-brand-pill">Great Goat Escape <span class="dialog-version">(v1.0)</span></span>
         <div class="dialog-inner">
             <div class="dialog-header">
                 <div class="dialog-header-with-avatar">
@@ -206,7 +209,8 @@
     </dialog>
 
     <!-- Modal 3: Settings -->
-    <dialog id="settings-dialog" class="game-dialog" closedby="any" aria-labelledby="settings-dialog-title">
+    <dialog id="settings-dialog" class="game-dialog has-brand-pill" closedby="any" aria-labelledby="settings-dialog-title">
+        <span class="dialog-brand-pill">Great Goat Escape <span class="dialog-version">(v1.0)</span></span>
         <div class="dialog-inner">
             <div class="dialog-header">
                 <div>
@@ -246,6 +250,14 @@
                         <small>Απαλά ηχητικά εφέ για άλματα, κουτιά και απαντήσεις.</small>
                     </span>
                 </label>
+
+                <div class="setting-cache-row">
+                    <div class="setting-cache-copy">
+                        <strong>Εκκαθάριση cache</strong>
+                        <small>Φορτώνει ξανά την πιο πρόσφατη έκδοση του παιχνιδιού.</small>
+                    </div>
+                    <button id="settings-clear-cache-btn" type="button" class="btn btn-outline btn-sm">Εκκαθάριση</button>
+                </div>
             </div>
 
             <div class="dialog-footer">
@@ -308,7 +320,23 @@
         </div>
     </dialog>
 
-    <!-- Modal 5: Game Over -->
+    <!-- Modal 5: Confirm Return Home -->
+    <dialog id="confirm-home-dialog" class="game-dialog game-dialog-sm" closedby="any" aria-labelledby="confirm-home-title">
+        <div class="dialog-inner">
+            <div class="dialog-header">
+                <div>
+                    <h1 id="confirm-home-title" class="dialog-title">Επιστροφή στην αρχική;</h1>
+                    <p class="dialog-subtitle">Αν φύγεις τώρα από το παιχνίδι, θα χάσεις την πρόοδό σου στον τρέχοντα γύρο.</p>
+                </div>
+            </div>
+            <div class="dialog-footer">
+                <button id="confirm-home-cancel-btn" type="button" class="btn btn-outline" autofocus>Ακύρωση</button>
+                <button id="confirm-home-continue-btn" type="button" class="btn btn-primary">Συνέχεια</button>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- Modal 6: Game Over -->
     <dialog id="gameover-dialog" class="game-dialog" closedby="none" aria-labelledby="gameover-title">
         <div class="dialog-inner gameover-inner">
             <canvas id="gameover-portrait" class="portrait-canvas gameover-portrait" width="110" height="116" aria-hidden="true"></canvas>
