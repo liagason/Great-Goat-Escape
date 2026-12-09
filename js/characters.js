@@ -1061,7 +1061,10 @@ export function drawGirlCharacter(ctx, characterId, ch, opts = {}) {
     const handSkin = skinFill;
     const hasScooter = Boolean(spec.style?.hasElectricScooter);
     const ridingScooter = hasScooter && Boolean(ch.scooterActive) && !kd.active;
-    const isSkiing = spec.id === 'sera' && ch.skiMode === 'skiing' && !kd.active;
+    const isSkiing =
+        spec.id === 'sera' &&
+        (ch.skiMode === 'skiing' || ch.skiMode === 'walkingToRemove' || ch.skiMode === 'removing') &&
+        !kd.active;
     const usingPhone = spec.id === 'mrsNicole' && (ch.phoneTimer || 0) > 0 && !kd.active;
     const isSandyDancing = spec.id === 'sandy' && Boolean(ch.danceJumpActive) && !kd.active;
     const dancePhase = ch.dancePhase || 0;
