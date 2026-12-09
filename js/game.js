@@ -29,6 +29,7 @@ import {
     drawSpirit,
     drawUfoCarrier,
     drawWoodenBox,
+    drawYeti,
     getTreeBounds,
     groundHeightAt,
 } from './scenery.js';
@@ -46,6 +47,8 @@ const MAX_FLOATING_PIECES = 14;
 const DAY_NIGHT_HALF_CYCLE = 30;
 const DAY_NIGHT_TRANSITION = 4.0;
 const SANTA_REWARD_KINDS = ['candyCane', 'lollipop', 'wrappedCandy', 'teddyBear', 'toyCar'];
+const TOWN_SQUARE_REWARD_KINDS = ['candyCane', 'lollipop', 'wrappedCandy'];
+const SKI_RESORT_REWARD_KINDS = ['snowflake', 'mitten', 'beanie'];
 const SCHOOLYARD_REWARD_KINDS = ['basketball', 'pencil', 'notebook'];
 const UFO_REWARD_KINDS = ['planet', 'rocket', 'crystal'];
 
@@ -180,7 +183,6 @@ export function initMathParkGame() {
     const hudMenuBtn = document.getElementById('hud-menu-btn');
     const hudHelpBtn = document.getElementById('hud-help-btn');
     const hudFullscreenBtn = document.getElementById('hud-fullscreen-btn');
-    const rotateToastEl = document.getElementById('rotate-toast');
     const touchSpecialBtn = document.getElementById('touch-special');
 
     const helpCloseBtn = document.getElementById('help-close-btn');
@@ -188,6 +190,9 @@ export function initMathParkGame() {
     const confirmHomeContinueBtn = document.getElementById('confirm-home-continue-btn');
     const helpAntonellaExtraEl = document.getElementById('help-antonella-extra');
     const helpSandyExtraEl = document.getElementById('help-sandy-extra');
+    const helpManuelExtraEl = document.getElementById('help-manuel-extra');
+    const helpMrsNicoleExtraEl = document.getElementById('help-mrs-nicole-extra');
+    const helpSeraExtraEl = document.getElementById('help-sera-extra');
     const helpDialogSubtitleEl = document.getElementById('help-dialog-subtitle');
 
     const gameoverPortrait = document.getElementById('gameover-portrait');
@@ -221,6 +226,7 @@ export function initMathParkGame() {
     let popSeq = 1;
     let elfSeq = 1;
     let goatSeq = 1;
+    let yetiSeq = 1;
     let alienSeq = 1;
     let spiritSeq = 1;
     let forcedNightCarrier = null;
@@ -268,6 +274,12 @@ export function initMathParkGame() {
             knockdownTimer: 0,
             danceJumpActive: false,
             dancePhase: 0,
+            scooterActive: false,
+            phoneTimer: 0,
+            phoneHintPending: false,
+            phoneHintDelay: 0,
+            skiMode: 'off', // 'off' | 'walkingToEquip' | 'equipping' | 'skiing' | 'walkingToRemove' | 'removing'
+            skiTimer: 0,
         },
         rabbit: {
             mode: 'inBag', // 'inBag' | 'antonellaReturning' | 'jumpingOut' | 'playing' | 'returningToBag' | 'hoppingIn'
@@ -298,6 +310,7 @@ export function initMathParkGame() {
         apples: [],
         elves: [],
         goats: [],
+        yetis: [],
         aliens: [],
         spirits: [],
         pops: [],
@@ -456,6 +469,40 @@ export function initMathParkGame() {
         sfx.jump();
     }
 
+    function toggleManuelScooter() {
+        if (state.phase !== 'playing' || state.characterId !== 'manuel') return;
+        const ch = state.player;
+        if (ch.knockdownTimer > 0) return;
+        ch.scooterActive = !ch.scooterActive;
+        ch.squash = 0.08;
+        sfx.jump();
+    }
+
+    function triggerMrsNicolePhoneHint() {
+        if (state.phase !== 'playing' || state.characterId !== 'mrsNicole' || state.roundLocked) return;
+        const ch = state.player;
+        if (ch.knockdownTimer > 0 || ch.phoneTimer > 0) return;
+        ch.phoneTimer = 1.35;
+        ch.phoneHintPending = true;
+        ch.phoneHintDelay = 1.0;
+        sfx.tickCountdown(2);
+    }
+
+    function toggleSeraSkiMode() {
+        if (state.phase !== 'playing' || state.characterId !== 'sera') return;
+        const ch = state.player;
+        if (ch.knockdownTimer > 0) return;
+        if (ch.skiMode === 'off') {
+            ch.skiMode = 'walkingToEquip';
+            ch.skiTimer = 0;
+            keys.jumpQueued = false;
+        } else if (ch.skiMode === 'skiing') {
+            ch.skiMode = 'walkingToRemove';
+            ch.skiTimer = 0;
+            keys.jumpQueued = false;
+        }
+    }
+
     // Read-only state snapshot for debugging and automated browser tests
     Object.defineProperty(window, '__mathParkState', {
         configurable: true,
@@ -486,6 +533,9 @@ export function initMathParkGame() {
                 playerStarsAlpha: +getKnockdownState(state.player.knockdownTimer).starsAlpha.toFixed(2),
                 playerDanceJumpActive: Boolean(state.player.danceJumpActive),
                 playerDancePhase: +(state.player.dancePhase || 0).toFixed(2),
+                playerScooterActive: Boolean(state.player.scooterActive),
+                playerPhoneTimer: +(state.player.phoneTimer || 0).toFixed(2),
+                playerSkiMode: state.player.skiMode || 'off',
                 rabbit: {
                     mode: state.rabbit.mode,
                     x: +state.rabbit.x.toFixed(1),
@@ -522,6 +572,15 @@ export function initMathParkGame() {
                     dir: g.dir,
                     phase: g.phase,
                     alpha: +g.alpha.toFixed(2),
+                })),
+                yetiCount: state.yetis.length,
+                yetis: state.yetis.map((y) => ({
+                    id: y.id,
+                    x: +y.x.toFixed(1),
+                    y: +y.y.toFixed(1),
+                    dir: y.dir,
+                    phase: y.phase,
+                    alpha: +y.alpha.toFixed(2),
                 })),
                 alienCount: state.aliens.length,
                 aliens: state.aliens.map((a) => ({
@@ -565,6 +624,7 @@ export function initMathParkGame() {
                     landed: b.landed,
                     opened: b.opened,
                     canOpen: b.canOpen,
+                    hintHighlighted: Boolean(b.hintHighlighted),
                     fromSanta: Boolean(b.fromSanta),
                     boxTheme: b.boxTheme || 'wood',
                     pondPhase: b.pondPhase,
@@ -625,13 +685,22 @@ export function initMathParkGame() {
             hudTimeEl.classList.toggle('hud-time-low', state.phase === 'playing' && state.timeLeft <= 15);
         }
         if (touchSpecialBtn instanceof HTMLButtonElement) {
-            const hasSpecialX = state.characterId === 'antonella' || state.characterId === 'sandy';
+            const hasSpecialX =
+                state.characterId === 'antonella' ||
+                state.characterId === 'sandy' ||
+                state.characterId === 'manuel' ||
+                state.characterId === 'mrsNicole' ||
+                state.characterId === 'sera';
             touchSpecialBtn.hidden = !hasSpecialX;
             if (hasSpecialX) {
-                touchSpecialBtn.setAttribute(
-                    'aria-label',
-                    state.characterId === 'antonella' ? 'Άσπρο κουνελάκι (X)' : 'Χορευτικό άλμα (X)'
-                );
+                const label = state.characterId === 'antonella'
+                    ? 'Άσπρο κουνελάκι (X)'
+                    : (state.characterId === 'sandy'
+                        ? 'Χορευτικό άλμα (X)'
+                        : (state.characterId === 'manuel'
+                            ? 'Ηλεκτρικό πατίνι (X)'
+                            : (state.characterId === 'mrsNicole' ? 'Αριθμομηχανή κινητού (X)' : 'Εξοπλισμός σκι (X)')));
+                touchSpecialBtn.setAttribute('aria-label', label);
             }
         }
     }
@@ -816,8 +885,8 @@ export function initMathParkGame() {
             }
         }
 
-        // Remap escaping elves, goats, aliens, spirits, floating pops & confetti
-        for (const list of [state.elves, state.goats, state.aliens]) {
+        // Remap escaping elves, goats, yetis, aliens, spirits, floating pops & confetti
+        for (const list of [state.elves, state.goats, state.yetis, state.aliens]) {
             for (const runner of list) {
                 const oldX = runner.x;
                 runner.x *= scaleX;
@@ -1019,7 +1088,8 @@ export function initMathParkGame() {
             box.canOpen = false;
             box.scale = 1;
             box.floatAge = 0;
-            box.sinkDepth = 0;
+            box.sinkDepth = 12;
+            box.lowRestDepth = 18 + Math.random() * 4;
             box.pondTargetY = boxMinPondY + Math.random() * boxSpan;
             box.slideVx = (Math.random() - 0.5) * 18;
             box.slideVy = 54 + Math.random() * 14;
@@ -1031,7 +1101,7 @@ export function initMathParkGame() {
             piece.pondPhase = 'sliding';
             piece.landed = true;
             piece.floatAge = 0;
-            piece.sinkDepth = 0;
+            piece.sinkDepth = 7;
             piece.pondTargetY = appleMinPondY + Math.random() * appleSpan;
             piece.slideVx = (Math.random() - 0.5) * 24;
             piece.slideVy = 56 + Math.random() * 16;
@@ -1041,7 +1111,7 @@ export function initMathParkGame() {
             apple.pondPhase = 'sliding';
             apple.landed = true;
             apple.floatAge = 0;
-            apple.sinkDepth = 0;
+            apple.sinkDepth = 6;
             apple.pondTargetY = appleMinPondY + Math.random() * appleSpan;
             apple.slideVx = (Math.random() - 0.5) * 26;
             apple.slideVy = 56 + Math.random() * 16;
@@ -1075,6 +1145,9 @@ export function initMathParkGame() {
 
         state.roundLocked = false;
         state.nextQuestionTimer = 0;
+        state.player.phoneTimer = 0;
+        state.player.phoneHintPending = false;
+        state.player.phoneHintDelay = 0;
 
         const prevPrompt = state.question ? state.question.prompt : '';
         const q = generateQuestion(state.levelId, prevPrompt);
@@ -1113,6 +1186,7 @@ export function initMathParkGame() {
         state.apples = [];
         state.elves = [];
         state.goats = [];
+        state.yetis = [];
         state.aliens = [];
         state.spirits = [];
         state.pops = [];
@@ -1133,6 +1207,12 @@ export function initMathParkGame() {
         state.player.knockdownTimer = 0;
         state.player.danceJumpActive = false;
         state.player.dancePhase = 0;
+        state.player.scooterActive = false;
+        state.player.phoneTimer = 0;
+        state.player.phoneHintPending = false;
+        state.player.phoneHintDelay = 0;
+        state.player.skiMode = 'off';
+        state.player.skiTimer = 0;
         resetRabbitState();
         updateHud();
     }
@@ -1177,6 +1257,10 @@ export function initMathParkGame() {
                     rewardKind = 'star';
                 } else if (getCurrentScene() === 'beach') {
                     rewardKind = 'beachBall';
+                } else if (getCurrentScene() === 'townSquare') {
+                    rewardKind = TOWN_SQUARE_REWARD_KINDS[Math.floor(Math.random() * TOWN_SQUARE_REWARD_KINDS.length)];
+                } else if (getCurrentScene() === 'skiResort') {
+                    rewardKind = SKI_RESORT_REWARD_KINDS[Math.floor(Math.random() * SKI_RESORT_REWARD_KINDS.length)];
                 } else if (getCurrentScene() === 'schoolyard') {
                     rewardKind = SCHOOLYARD_REWARD_KINDS[Math.floor(Math.random() * SCHOOLYARD_REWARD_KINDS.length)];
                 }
@@ -1258,6 +1342,28 @@ export function initMathParkGame() {
                 vy: -(190 + Math.random() * 115),
                 dir: runDir,
                 runSpeed: 235 + Math.random() * 75,
+                phase: 'air',
+                runCycle: Math.random() * Math.PI * 2,
+                alpha: 1,
+            });
+        }
+    }
+
+    function spawnRunawayYetis(box) {
+        const runDir = box.x < width * 0.5 ? -1 : 1;
+        const count = 3;
+        const originY = box.y - 24;
+        for (let i = 0; i < count; i++) {
+            const frac = (i / (count - 1)) * 2 - 1;
+            state.yetis.push({
+                id: yetiSeq++,
+                seed: 1310 + yetiSeq * 21,
+                x: box.x + frac * 12,
+                y: originY,
+                vx: runDir * (80 + Math.random() * 70) + frac * 34,
+                vy: -(185 + Math.random() * 110),
+                dir: runDir,
+                runSpeed: 215 + Math.random() * 70,
                 phase: 'air',
                 runCycle: Math.random() * Math.PI * 2,
                 alpha: 1,
@@ -1398,7 +1504,10 @@ export function initMathParkGame() {
         const isExtraCredit = Boolean(state.question && state.question.isExtraCredit);
 
         if (box.isCorrect) {
-            const points = isExtraCredit ? 50 : (smashed ? 20 : 10);
+            let points = isExtraCredit ? 50 : (smashed ? 20 : 10);
+            if (box.hintHighlighted) {
+                points = Math.round(points * 0.5);
+            }
             state.score += points;
             state.correctCount += 1;
             actor.happyTimer = 1.15;
@@ -1440,6 +1549,8 @@ export function initMathParkGame() {
                 spawnRunawayAliens(box);
             } else if (boxTheme === 'ghost') {
                 spawnFlyingSpirits(box);
+            } else if (getCurrentScene() === 'skiResort') {
+                spawnRunawayYetis(box);
             } else {
                 spawnRunawayGoats(box);
             }
@@ -1622,13 +1733,13 @@ export function initMathParkGame() {
             } else if (box.pondPhase === 'sliding') {
                 box.x = Math.max(playLeft + 26, Math.min(playRight - 26, box.x + box.slideVx * dt));
                 box.y += box.slideVy * dt;
+                box.lowRestDepth = box.lowRestDepth || (18 + Math.random() * 4);
+                box.sinkDepth = Math.min(box.lowRestDepth, (box.sinkDepth ?? 12) + dt * 5);
                 if (box.y >= box.pondTargetY) {
                     box.y = box.pondTargetY;
                     box.opened = false;
                     box.pondPhase = 'sinking';
-                    box.sinkStage = 'initial';
-                    box.sinkDepth = 0;
-                    box.lowRestDepth = 17 + Math.random() * 4;
+                    box.sinkStage = box.sinkDepth >= box.lowRestDepth ? 'resting' : 'initial';
                     box.lowRestTimer = 0;
                     box.lowRestDuration = 10 + Math.random() * 4;
                     box.driftVx = (Math.random() < 0.5 ? -1 : 1) * (4 + Math.random() * 5);
@@ -1718,7 +1829,7 @@ export function initMathParkGame() {
                     piece.y = piece.pondTargetY;
                     piece.pondPhase = 'floating';
                     piece.floatAge = 0;
-                    piece.sinkDepth = 0;
+                    piece.sinkDepth = Math.max(7, piece.sinkDepth || 7);
                     piece.driftVx = (Math.random() < 0.5 ? -1 : 1) * (4 + Math.random() * 5);
                 }
             } else if (piece.pondPhase === 'floating') {
@@ -1733,7 +1844,7 @@ export function initMathParkGame() {
                 }
                 if (piece.floatAge > 35) {
                     piece.pondPhase = 'sinking';
-                    piece.sinkDepth = 0;
+                    piece.sinkDepth = Math.max(7, piece.sinkDepth || 7);
                 }
             } else if (piece.pondPhase === 'sinking') {
                 piece.sinkDepth = (piece.sinkDepth || 0) + dt * 14;
@@ -1744,12 +1855,12 @@ export function initMathParkGame() {
             const excess = floatingPieces.length - MAX_FLOATING_PIECES;
             for (let i = 0; i < excess; i++) {
                 floatingPieces[i].pondPhase = 'sinking';
-                floatingPieces[i].sinkDepth = 0;
+                floatingPieces[i].sinkDepth = Math.max(7, floatingPieces[i].sinkDepth || 7);
             }
         }
         state.boxPieces = state.boxPieces.filter((p) => !(p.pondPhase === 'sinking' && p.sinkDepth >= 38));
 
-        // Update apples (air -> ground -> sliding into pond -> floating -> gradual sinking without fade)
+        // Update apples (air -> ground -> sliding half-sunk into pond -> floating -> gradual sinking without fade)
         for (const apple of state.apples) {
             if (apple.pondPhase === 'air') {
                 apple.vy += 680 * dt;
@@ -1776,7 +1887,7 @@ export function initMathParkGame() {
                     apple.y = apple.pondTargetY;
                     apple.pondPhase = 'floating';
                     apple.floatAge = 0;
-                    apple.sinkDepth = 0;
+                    apple.sinkDepth = Math.max(6, apple.sinkDepth || 6);
                     apple.driftVx = (Math.random() < 0.5 ? -1 : 1) * (4 + Math.random() * 5);
                 }
             } else if (apple.pondPhase === 'floating') {
@@ -1791,7 +1902,7 @@ export function initMathParkGame() {
                 }
                 if (apple.floatAge > 34) {
                     apple.pondPhase = 'sinking';
-                    apple.sinkDepth = 0;
+                    apple.sinkDepth = Math.max(6, apple.sinkDepth || 6);
                 }
             } else if (apple.pondPhase === 'sky') {
                 apple.skyAge = (apple.skyAge || 0) + dt;
@@ -1815,7 +1926,7 @@ export function initMathParkGame() {
             const excess = floatingApples.length - MAX_FLOATING_APPLES;
             for (let i = 0; i < excess; i++) {
                 floatingApples[i].pondPhase = 'sinking';
-                floatingApples[i].sinkDepth = 0;
+                floatingApples[i].sinkDepth = Math.max(6, floatingApples[i].sinkDepth || 6);
             }
         }
         state.apples = state.apples.filter(
@@ -1853,6 +1964,7 @@ export function initMathParkGame() {
         };
         state.elves = stepEscapingRunners(state.elves, 18);
         state.goats = stepEscapingRunners(state.goats, 16);
+        state.yetis = stepEscapingRunners(state.yetis, 15.5);
         state.aliens = stepEscapingRunners(state.aliens, 20);
 
         // Update flying spirits escaping from wrong Ghost boxes
@@ -2063,9 +2175,28 @@ export function initMathParkGame() {
         if (ch.happyTimer > 0) ch.happyTimer = Math.max(0, ch.happyTimer - dt);
         if (ch.hurtTimer > 0) ch.hurtTimer = Math.max(0, ch.hurtTimer - dt);
         if (ch.reachTimer > 0) ch.reachTimer = Math.max(0, ch.reachTimer - dt);
+        if (ch.phoneTimer > 0) ch.phoneTimer = Math.max(0, ch.phoneTimer - dt);
         if (ch.knockdownTimer > 0) {
             ch.knockdownTimer = Math.max(0, ch.knockdownTimer - dt);
+            ch.phoneTimer = 0;
+            ch.phoneHintPending = false;
+            ch.phoneHintDelay = 0;
             if (ch.knockdownTimer === 0) ch.squash = -0.05;
+        }
+        if (ch.phoneHintPending) {
+            ch.phoneHintDelay -= dt;
+            if (ch.phoneHintDelay <= 0) {
+                ch.phoneHintPending = false;
+                ch.phoneHintDelay = 0;
+                if (!state.roundLocked) {
+                    const target = state.boxes.find(
+                        (b) => b.isCorrect && b.landed && b.pondPhase === 'ground' && !b.opened
+                    );
+                    if (target) {
+                        target.hintHighlighted = true;
+                    }
+                }
+            }
         }
 
         if (state.characterId !== 'antonella' || rb.mode === 'inBag') {
@@ -2073,12 +2204,110 @@ export function initMathParkGame() {
                 ch.dancePhase += dt * 11.5;
             }
             const stunned = ch.knockdownTimer > 0;
+            if (state.characterId === 'manuel' && stunned) {
+                ch.scooterActive = false;
+            }
+
+            // Sera walks to/from the left-edge ski rack to equip or remove skiing gear
+            if (state.characterId === 'sera' && ch.skiMode !== 'off' && ch.skiMode !== 'skiing') {
+                if (stunned) {
+                    if (ch.skiMode === 'walkingToEquip' || ch.skiMode === 'equipping') {
+                        ch.skiMode = 'off';
+                    } else {
+                        ch.skiMode = 'skiing';
+                    }
+                    ch.skiTimer = 0;
+                    stepPlatformerBody(
+                        ch,
+                        { speed: spec.speed, jumpVel: spec.jumpVel, halfW: PLAYER_HALF_W, minX: playLeft, maxX: playRight },
+                        solidBoxes,
+                        0,
+                        false,
+                        'walkPhase',
+                        11.5,
+                        dt
+                    );
+                    return;
+                }
+
+                const skiRackX = playLeft + 4;
+                if (ch.skiMode === 'walkingToEquip' || ch.skiMode === 'walkingToRemove') {
+                    keys.jumpQueued = false;
+                    ch.skiTimer += dt;
+                    const dx = skiRackX - ch.x;
+                    const moveDir = dx < -1 ? -1 : dx > 1 ? 1 : 0;
+                    let autoJump = false;
+                    if (moveDir < 0 && ch.onGround) {
+                        for (const box of solidBoxes) {
+                            const gap = ch.x - box.x;
+                            if (gap > 0 && gap < PLAYER_HALF_W + BOX_HALF_W + 46) {
+                                autoJump = true;
+                                break;
+                            }
+                        }
+                    }
+                    const walkSpeed = ch.skiMode === 'walkingToRemove' ? (spec.skiSpeed || 360) : spec.speed;
+                    stepPlatformerBody(
+                        ch,
+                        { speed: walkSpeed, jumpVel: spec.jumpVel, halfW: PLAYER_HALF_W, minX: playLeft, maxX: playRight },
+                        solidBoxes,
+                        moveDir,
+                        autoJump,
+                        'walkPhase',
+                        11.5,
+                        dt
+                    );
+                    if (Math.abs(ch.x - skiRackX) <= 8 || ch.skiTimer > 3.2) {
+                        ch.skiMode = ch.skiMode === 'walkingToEquip' ? 'equipping' : 'removing';
+                        ch.skiTimer = 0.4;
+                        ch.facing = -1;
+                        ch.vx = 0;
+                        ch.squash = -0.06;
+                    }
+                    return;
+                }
+
+                if (ch.skiMode === 'equipping' || ch.skiMode === 'removing') {
+                    keys.jumpQueued = false;
+                    ch.skiTimer -= dt;
+                    stepPlatformerBody(
+                        ch,
+                        { speed: spec.speed, jumpVel: spec.jumpVel, halfW: PLAYER_HALF_W, minX: playLeft, maxX: playRight },
+                        solidBoxes,
+                        0,
+                        false,
+                        'walkPhase',
+                        11.5,
+                        dt
+                    );
+                    if (ch.skiTimer <= 0) {
+                        const finishEquip = ch.skiMode === 'equipping';
+                        ch.skiMode = finishEquip ? 'skiing' : 'off';
+                        ch.skiTimer = 0;
+                        ch.facing = 1;
+                        ch.squash = finishEquip ? 0.1 : 0.08;
+                        if (finishEquip) {
+                            sfx.jump();
+                        } else {
+                            sfx.tickCountdown(2);
+                        }
+                    }
+                    return;
+                }
+            }
+
             const moveDir = stunned ? 0 : (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
             const wantJump = !stunned && (keys.up || keys.jumpQueued);
             keys.jumpQueued = false;
+            const activeSpeed =
+                state.characterId === 'manuel' && ch.scooterActive
+                    ? (spec.scooterSpeed || 372)
+                    : (state.characterId === 'sera' && ch.skiMode === 'skiing'
+                        ? (spec.skiSpeed || 360)
+                        : spec.speed);
             stepPlatformerBody(
                 ch,
-                { speed: spec.speed, jumpVel: spec.jumpVel, halfW: PLAYER_HALF_W, minX: playLeft, maxX: playRight },
+                { speed: activeSpeed, jumpVel: spec.jumpVel, halfW: PLAYER_HALF_W, minX: playLeft, maxX: playRight },
                 solidBoxes,
                 moveDir,
                 wantJump,
@@ -2137,11 +2366,11 @@ export function initMathParkGame() {
                 ch.vx = 0;
                 ch.vy = 0;
                 ch.onGround = true;
-                ch.facing = -1; // Face left tree so schoolbag faces toward meadow
+                ch.facing = 1;
 
-                const bagX = ch.x + 10;
-                const bagY = ch.y - 40;
-                let landX = Math.min(playRight - 20, ch.x + 62);
+                const startX = -26;
+                const startY = groundHeightAt(groundY, 0);
+                let landX = Math.min(playRight - 20, parkLeftX + 60);
                 let landY = groundHeightAt(groundY, landX);
                 for (const box of solidBoxes) {
                     if (Math.abs(landX - box.x) < BOX_HALF_W + RABBIT_HALF_W + 4) {
@@ -2153,13 +2382,13 @@ export function initMathParkGame() {
 
                 rb.mode = 'jumpingOut';
                 rb.arcT = 0;
-                rb.arcDuration = 0.44;
-                rb.arcStartX = bagX;
-                rb.arcStartY = bagY;
+                rb.arcDuration = 0.52;
+                rb.arcStartX = startX;
+                rb.arcStartY = startY;
                 rb.arcEndX = landX;
                 rb.arcEndY = landY;
-                rb.x = bagX;
-                rb.y = bagY;
+                rb.x = startX;
+                rb.y = startY;
                 rb.facing = 1;
                 rb.onGround = false;
                 rb.hopPhase = 0;
@@ -2169,11 +2398,14 @@ export function initMathParkGame() {
             keys.jumpQueued = false;
             ch.x = parkLeftX;
             ch.y = groundHeightAt(groundY, ch.x);
-            ch.facing = -1;
+            ch.facing = 1;
+            rb.hopPhase += dt * 19;
             rb.arcT += dt / rb.arcDuration;
             const t = Math.min(1, rb.arcT);
             rb.x = rb.arcStartX + (rb.arcEndX - rb.arcStartX) * t;
-            rb.y = rb.arcStartY + (rb.arcEndY - rb.arcStartY) * t - Math.sin(t * Math.PI) * 52;
+            const groundHere = groundHeightAt(groundY, Math.max(0, rb.x));
+            const targetGround = t > 0.7 ? rb.arcEndY : groundHere;
+            rb.y = groundHere + (targetGround - groundHere) * Math.max(0, (t - 0.7) / 0.3) - Math.abs(Math.sin(t * Math.PI * 3)) * 18;
             if (t >= 1) {
                 rb.x = rb.arcEndX;
                 rb.y = rb.arcEndY;
@@ -2186,7 +2418,7 @@ export function initMathParkGame() {
         } else if (rb.mode === 'playing') {
             ch.x = parkLeftX;
             ch.y = groundHeightAt(groundY, ch.x);
-            ch.facing = -1;
+            ch.facing = 1;
             const stunned = rb.knockdownTimer > 0;
             const moveDir = stunned ? 0 : (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
             const wantJump = !stunned && (keys.up || keys.jumpQueued);
@@ -2205,10 +2437,10 @@ export function initMathParkGame() {
             keys.jumpQueued = false;
             ch.x = parkLeftX;
             ch.y = groundHeightAt(groundY, ch.x);
-            ch.facing = -1;
+            ch.facing = 1;
             rb.transitionTimer += dt;
-            const jumpSpotX = ch.x + 42;
-            const dx = jumpSpotX - rb.x;
+            const exitEdgeX = parkLeftX + 10;
+            const dx = exitEdgeX - rb.x;
             const moveDir = dx < -1 ? -1 : dx > 1 ? 1 : 0;
             let autoJump = false;
             if (moveDir < 0 && rb.onGround) {
@@ -2225,7 +2457,7 @@ export function initMathParkGame() {
             }
             stepPlatformerBody(
                 rb,
-                { speed: 400, jumpVel: -545, halfW: RABBIT_HALF_W, minX: playLeft + 20, maxX: playRight },
+                { speed: 400, jumpVel: -545, halfW: RABBIT_HALF_W, minX: playLeft + 8, maxX: playRight },
                 solidBoxes,
                 moveDir,
                 autoJump,
@@ -2233,14 +2465,14 @@ export function initMathParkGame() {
                 20.5,
                 dt
             );
-            if ((Math.abs(rb.x - jumpSpotX) <= 10 && rb.onGround) || rb.x <= ch.x + 26 || rb.transitionTimer > 4.5) {
+            if ((Math.abs(rb.x - exitEdgeX) <= 10 && rb.onGround) || rb.x <= ch.x + 18 || rb.transitionTimer > 4.5) {
                 rb.mode = 'hoppingIn';
                 rb.arcT = 0;
-                rb.arcDuration = 0.4;
+                rb.arcDuration = 0.42;
                 rb.arcStartX = rb.x;
                 rb.arcStartY = rb.y;
-                rb.arcEndX = ch.x + 10;
-                rb.arcEndY = ch.y - 40;
+                rb.arcEndX = -32;
+                rb.arcEndY = groundHeightAt(groundY, 0);
                 rb.facing = -1;
                 rb.onGround = false;
                 sfx.jump();
@@ -2249,11 +2481,12 @@ export function initMathParkGame() {
             keys.jumpQueued = false;
             ch.x = parkLeftX;
             ch.y = groundHeightAt(groundY, ch.x);
-            ch.facing = -1;
+            ch.facing = 1;
+            rb.hopPhase += dt * 19;
             rb.arcT += dt / rb.arcDuration;
             const t = Math.min(1, rb.arcT);
             rb.x = rb.arcStartX + (rb.arcEndX - rb.arcStartX) * t;
-            rb.y = rb.arcStartY + (rb.arcEndY - rb.arcStartY) * t - Math.sin(t * Math.PI) * 48;
+            rb.y = groundHeightAt(groundY, Math.max(0, rb.x)) - Math.abs(Math.sin(t * Math.PI * 2.5)) * 16;
             if (t >= 1) {
                 rb.mode = 'inBag';
                 rb.vx = 0;
@@ -2288,10 +2521,17 @@ export function initMathParkGame() {
         for (const goat of state.goats) {
             drawGoat(ctx, goat, state.elapsed);
         }
+        for (const yeti of state.yetis) {
+            drawYeti(ctx, yeti, state.elapsed);
+        }
         for (const alien of state.aliens) {
             drawAlien(ctx, alien, state.elapsed);
         }
-        drawParkEdgeTrees(ctx, width, groundY, state.elapsed, scene, state.nightFactor);
+        const seraHasRackSkis = !(
+            state.characterId === 'sera' &&
+            (state.player.skiMode === 'skiing' || state.player.skiMode === 'walkingToRemove' || state.player.skiMode === 'removing')
+        );
+        drawParkEdgeTrees(ctx, width, groundY, state.elapsed, scene, state.nightFactor, { showRackSkis: seraHasRackSkis });
 
         // Active boxes (including smooth midair fades), broken pieces & apples in air or on grass
         for (const box of state.boxes) {
@@ -2351,22 +2591,11 @@ export function initMathParkGame() {
         });
 
         if (rabbitOut) {
-            let rabbitScale = 1;
-            let hideShadow = false;
-            if (state.rabbit.mode === 'jumpingOut') {
-                const t = Math.min(1, state.rabbit.arcT);
-                rabbitScale = t < 0.35 ? 0.55 + (t / 0.35) * 0.45 : 1;
-                hideShadow = t < 0.28;
-            } else if (state.rabbit.mode === 'hoppingIn') {
-                const t = Math.min(1, state.rabbit.arcT);
-                rabbitScale = t > 0.65 ? 1 - ((t - 0.65) / 0.35) * 0.45 : 1;
-                hideShadow = t > 0.72;
-            }
             drawWhiteRabbit(ctx, state.rabbit, {
-                groundY: groundHeightAt(groundY, state.rabbit.x),
+                groundY: groundHeightAt(groundY, Math.max(0, state.rabbit.x)),
                 lookTarget,
-                scale: rabbitScale,
-                hideGroundShadow: hideShadow,
+                scale: 1,
+                hideGroundShadow: state.rabbit.x < 4,
             });
         }
 
@@ -2477,6 +2706,12 @@ export function initMathParkGame() {
                 state.characterId = cid;
                 state.player.danceJumpActive = false;
                 state.player.dancePhase = 0;
+                state.player.scooterActive = false;
+                state.player.phoneTimer = 0;
+                state.player.phoneHintPending = false;
+                state.player.phoneHintDelay = 0;
+                state.player.skiMode = 'off';
+                state.player.skiTimer = 0;
                 resetRabbitState();
                 renderLevelsList();
                 syncPlayerPortraits();
@@ -2491,7 +2726,6 @@ export function initMathParkGame() {
         openExclusiveDialog(playerDialog);
     });
     levelStartBtn?.addEventListener('click', () => {
-        tryPreferLandscapeOnMobile({ fromGesture: true });
         beginRoundCountdown();
     });
 
@@ -2624,6 +2858,15 @@ export function initMathParkGame() {
         if (helpSandyExtraEl instanceof HTMLElement) {
             helpSandyExtraEl.hidden = state.characterId !== 'sandy';
         }
+        if (helpManuelExtraEl instanceof HTMLElement) {
+            helpManuelExtraEl.hidden = state.characterId !== 'manuel';
+        }
+        if (helpMrsNicoleExtraEl instanceof HTMLElement) {
+            helpMrsNicoleExtraEl.hidden = state.characterId !== 'mrsNicole';
+        }
+        if (helpSeraExtraEl instanceof HTMLElement) {
+            helpSeraExtraEl.hidden = state.characterId !== 'sera';
+        }
         if (helpDialogSubtitleEl) {
             helpDialogSubtitleEl.textContent = `Κουμπιά ελέγχου για: ${spec.name}`;
         }
@@ -2687,93 +2930,7 @@ export function initMathParkGame() {
         }
     }
 
-    // Rotate screen & default mobile landscape orientation
-    let userChoseOrientation = false;
-    let rotateToastTimer = 0;
-
-    function isMobileTouchViewport() {
-        return (
-            window.matchMedia('(hover: none), (pointer: coarse)').matches ||
-            Math.min(window.innerWidth, window.innerHeight) <= 820
-        );
-    }
-
-    function showRotateToast(message) {
-        if (!(rotateToastEl instanceof HTMLElement)) return;
-        rotateToastEl.textContent = message;
-        rotateToastEl.hidden = false;
-        if (typeof rotateToastEl.showPopover === 'function') {
-            try {
-                rotateToastEl.showPopover();
-            } catch {
-                // Ignore if already open or unsupported
-            }
-        }
-        window.clearTimeout(rotateToastTimer);
-        rotateToastTimer = window.setTimeout(() => {
-            if (typeof rotateToastEl.hidePopover === 'function') {
-                try {
-                    rotateToastEl.hidePopover();
-                } catch {
-                    // Ignore
-                }
-            }
-            rotateToastEl.hidden = true;
-        }, 2200);
-    }
-
-    async function toggleScreenOrientation() {
-        userChoseOrientation = true;
-        const isLandscape =
-            window.innerWidth > window.innerHeight ||
-            String(screen.orientation?.type || '').startsWith('landscape');
-        const target = isLandscape ? 'portrait' : 'landscape';
-        try {
-            if (!document.fullscreenElement && document.fullscreenEnabled && document.documentElement.requestFullscreen) {
-                try {
-                    await document.documentElement.requestFullscreen();
-                } catch {
-                    // Continue to try orientation.lock even if fullscreen fails
-                }
-            }
-            if (screen.orientation && typeof screen.orientation.lock === 'function') {
-                await screen.orientation.lock(target);
-                updatePlayMetrics();
-                window.requestAnimationFrame(() => updatePlayMetrics());
-                return;
-            }
-        } catch {
-            // Fall through to gentle hint when browser denies orientation.lock
-        }
-        showRotateToast(isLandscape ? 'Περίστρεψε τη συσκευή κάθετα' : 'Περίστρεψε τη συσκευή οριζόντια');
-    }
-
-    async function tryPreferLandscapeOnMobile({ fromGesture = false } = {}) {
-        if (userChoseOrientation || !isMobileTouchViewport() || window.innerHeight <= window.innerWidth) return;
-        try {
-            if (fromGesture && !document.fullscreenElement && document.fullscreenEnabled && document.documentElement.requestFullscreen) {
-                try {
-                    await document.documentElement.requestFullscreen();
-                } catch {
-                    // Continue silently to orientation lock attempt
-                }
-            }
-            if (screen.orientation && typeof screen.orientation.lock === 'function') {
-                await screen.orientation.lock('landscape');
-                updatePlayMetrics();
-                window.requestAnimationFrame(() => updatePlayMetrics());
-            }
-        } catch {
-            // Silently ignore when browser/OS blocks auto-orientation or fullscreen
-        }
-    }
-
-    for (const btn of document.querySelectorAll('[data-rotate-screen]')) {
-        btn.addEventListener('click', () => {
-            toggleScreenOrientation();
-        });
-    }
-
+    // Orientation rotation sync
     screen.orientation?.addEventListener?.('change', () => {
         updatePlayMetrics();
         window.requestAnimationFrame(() => updatePlayMetrics());
@@ -2880,6 +3037,15 @@ export function initMathParkGame() {
             } else if (state.characterId === 'sandy') {
                 event.preventDefault();
                 triggerSandyDanceJump();
+            } else if (state.characterId === 'manuel') {
+                event.preventDefault();
+                toggleManuelScooter();
+            } else if (state.characterId === 'mrsNicole') {
+                event.preventDefault();
+                triggerMrsNicolePhoneHint();
+            } else if (state.characterId === 'sera') {
+                event.preventDefault();
+                toggleSeraSkiMode();
             }
         }
     });
@@ -2926,6 +3092,12 @@ export function initMathParkGame() {
             toggleAntonellaRabbitMode();
         } else if (state.characterId === 'sandy') {
             triggerSandyDanceJump();
+        } else if (state.characterId === 'manuel') {
+            toggleManuelScooter();
+        } else if (state.characterId === 'mrsNicole') {
+            triggerMrsNicolePhoneHint();
+        } else if (state.characterId === 'sera') {
+            toggleSeraSkiMode();
         }
     });
 
@@ -2939,7 +3111,6 @@ export function initMathParkGame() {
 
     // Boot sequence
     updatePlayMetrics();
-    tryPreferLandscapeOnMobile({ fromGesture: false });
     renderLevelsList();
     syncPlayerPortraits();
     updateHud();

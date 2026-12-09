@@ -14,6 +14,220 @@ export function drawSkyAndStars(ctx, width, groundY, elapsed, nightFactor = 0, s
     const nf = Math.max(0, Math.min(1, nightFactor));
     const isBeach = scene === 'beach';
     const isSchoolyard = scene === 'schoolyard';
+    const isTownSquare = scene === 'townSquare';
+    const isSkiResort = scene === 'skiResort';
+
+    const drawAlpineBackdrop = () => {
+        if (!isSkiResort) return;
+        ctx.save();
+        // Distant soft snow-capped alpine ridges near the horizon
+        const peaks = [
+            { x0: 0, px: width * 0.14, py: groundY - 96, x1: width * 0.30 },
+            { x0: width * 0.20, px: width * 0.36, py: groundY - 122, x1: width * 0.54 },
+            { x0: width * 0.44, px: width * 0.62, py: groundY - 108, x1: width * 0.78 },
+            { x0: width * 0.68, px: width * 0.86, py: groundY - 118, x1: width },
+        ];
+        const mFill = lerpRgb([203, 213, 225], [51, 65, 85], nf);
+        const capFill = lerpRgb([255, 255, 255], [148, 163, 184], nf);
+        ctx.globalAlpha = 0.42;
+        for (const m of peaks) {
+            ctx.fillStyle = mFill;
+            ctx.beginPath();
+            ctx.moveTo(m.x0, groundY + 6);
+            ctx.lineTo(m.px, m.py);
+            ctx.lineTo(m.x1, groundY + 6);
+            ctx.closePath();
+            ctx.fill();
+
+            const tCap = 0.34;
+            const lx = m.px + (m.x0 - m.px) * tCap;
+            const ly = m.py + (groundY + 6 - m.py) * tCap;
+            const rx = m.px + (m.x1 - m.px) * tCap;
+            const ry = m.py + (groundY + 6 - m.py) * tCap;
+            ctx.fillStyle = capFill;
+            ctx.beginPath();
+            ctx.moveTo(m.px, m.py);
+            ctx.lineTo(lx, ly);
+            ctx.quadraticCurveTo((lx + m.px) * 0.5, ly + 8, m.px, ly + 3);
+            ctx.quadraticCurveTo((rx + m.px) * 0.5, ry + 8, rx, ry);
+            ctx.closePath();
+            ctx.fill();
+        }
+        // Gentle drifting snowflakes across the alpine sky
+        ctx.fillStyle = '#ffffff';
+        const flakeRand = mulberry32(909);
+        const dropSpan = Math.max(120, groundY - 30);
+        for (let i = 0; i < 24; i++) {
+            const baseX = flakeRand() * width;
+            const baseY = flakeRand() * dropSpan;
+            const spd = 12 + flakeRand() * 14;
+            const sway = Math.sin(elapsed * 1.4 + i) * 14;
+            const fx = ((baseX + sway + width) % width);
+            const fy = 22 + ((baseY + elapsed * spd) % dropSpan);
+            ctx.globalAlpha = 0.45 + 0.3 * Math.sin(elapsed * 2 + i);
+            ctx.beginPath();
+            ctx.arc(fx, fy, 1.5 + (i % 2) * 0.9, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        ctx.restore();
+    };
+
+    const drawTownSquareBackdrop = () => {
+        if (!isTownSquare) return;
+        ctx.save();
+        ctx.globalAlpha = 0.44;
+        const baseY = groundY + 4;
+        const buildings = [
+            { x: width * 0.12, w: width * 0.085, h: 76, roofH: 26, wall: [253, 230, 138], roof: [234, 88, 12], awning: '#fb7185', style: 'shop' },
+            { x: width * 0.21, w: width * 0.075, h: 96, roofH: 30, wall: [254, 215, 170], roof: [148, 163, 184], style: 'gable' },
+            { x: width * 0.295, w: width * 0.088, h: 82, roofH: 24, wall: [254, 205, 211], roof: [194, 65, 12], awning: '#38bdf8', style: 'shop' },
+            { x: width * 0.395, w: width * 0.070, h: 108, roofH: 32, wall: [241, 245, 249], roof: [100, 116, 139], style: 'tower' },
+            { x: width * 0.48, w: width * 0.090, h: 86, roofH: 28, wall: [220, 252, 231], roof: [217, 119, 6], awning: '#f59e0b', style: 'shop' },
+            { x: width * 0.585, w: width * 0.080, h: 102, roofH: 32, wall: [254, 243, 199], roof: [180, 83, 9], style: 'gable' },
+            { x: width * 0.68, w: width * 0.088, h: 78, roofH: 26, wall: [224, 242, 254], roof: [148, 163, 184], awning: '#a855f7', style: 'shop' },
+            { x: width * 0.78, w: width * 0.082, h: 94, roofH: 28, wall: [254, 226, 226], roof: [194, 65, 12], style: 'gable' },
+        ];
+        const winColor = nf > 0.35 ? lerpRgb([224, 242, 254], [254, 240, 138], Math.min(1, (nf - 0.35) / 0.45)) : '#e0f2fe';
+
+        for (const b of buildings) {
+            const wallCol = lerpRgb(b.wall, [51, 65, 85], nf * 0.85);
+            const roofCol = lerpRgb(b.roof, [30, 41, 59], nf * 0.8);
+            const topY = baseY - b.h;
+
+            // Main building facade
+            ctx.fillStyle = wallCol;
+            ctx.strokeStyle = lerpRgb([148, 163, 184], [30, 41, 59], nf);
+            ctx.lineWidth = 1.1;
+            ctx.fillRect(b.x, topY, b.w, b.h);
+            ctx.strokeRect(b.x, topY, b.w, b.h);
+
+            // Roof silhouette
+            ctx.fillStyle = roofCol;
+            ctx.beginPath();
+            if (b.style === 'tower') {
+                ctx.moveTo(b.x - 3, topY);
+                ctx.lineTo(b.x + b.w * 0.5, topY - b.roofH - 12);
+                ctx.lineTo(b.x + b.w + 3, topY);
+            } else {
+                ctx.moveTo(b.x - 4, topY);
+                ctx.lineTo(b.x + b.w * 0.5, topY - b.roofH);
+                ctx.lineTo(b.x + b.w + 4, topY);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Clock face on the town clock tower
+            if (b.style === 'tower') {
+                ctx.fillStyle = '#fffbeb';
+                ctx.beginPath();
+                ctx.arc(b.x + b.w * 0.5, topY + 18, 7.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+            }
+
+            // Soft upper windows
+            const cols = b.w > 95 ? 3 : 2;
+            const gapX = b.w / (cols + 1);
+            const rows = b.h > 92 ? 2 : 1;
+            for (let r = 0; r < rows; r++) {
+                const wy = topY + (b.style === 'tower' ? 34 : 14) + r * 24;
+                for (let c = 1; c <= cols; c++) {
+                    const wx = b.x + c * gapX - 5;
+                    ctx.fillStyle = winColor;
+                    ctx.fillRect(wx, wy, 10, 14);
+                    ctx.strokeRect(wx, wy, 10, 14);
+                }
+            }
+
+            // Ground-floor striped awning & shopfront display on background shops
+            if (b.style === 'shop' && b.awning) {
+                const ay = baseY - 30;
+                ctx.fillStyle = winColor;
+                ctx.fillRect(b.x + b.w * 0.16, baseY - 22, b.w * 0.68, 18);
+                ctx.strokeRect(b.x + b.w * 0.16, baseY - 22, b.w * 0.68, 18);
+
+                ctx.fillStyle = b.awning;
+                ctx.fillRect(b.x - 2, ay, b.w + 4, 9);
+                ctx.strokeRect(b.x - 2, ay, b.w + 4, 9);
+            }
+        }
+        ctx.restore();
+    };
+
+    const drawSchoolyardBackdrop = () => {
+        if (!isSchoolyard) return;
+        ctx.save();
+        ctx.globalAlpha = 0.45;
+        const baseY = groundY + 3;
+
+        // Soft green schoolyard bushes behind the fence line
+        ctx.fillStyle = lerpRgb([134, 239, 172], [22, 101, 52], nf);
+        for (let x = 70; x < width - 40; x += 130) {
+            ctx.beginPath();
+            ctx.arc(x, baseY - 12, 22, Math.PI, 0);
+            ctx.arc(x + 26, baseY - 12, 17, Math.PI, 0);
+            ctx.arc(x - 24, baseY - 12, 16, Math.PI, 0);
+            ctx.fill();
+        }
+
+        // Low light-stone concrete fence base wall
+        const wallCol = lerpRgb([203, 213, 225], [51, 65, 85], nf);
+        const railCol = lerpRgb([100, 116, 139], [148, 163, 184], nf);
+        ctx.fillStyle = wallCol;
+        ctx.fillRect(0, baseY - 12, width, 14);
+        ctx.strokeStyle = railCol;
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(0, baseY - 12);
+        ctx.lineTo(width, baseY - 12);
+        ctx.stroke();
+
+        // Top and bottom iron fence rails
+        ctx.strokeStyle = railCol;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(0, baseY - 56);
+        ctx.lineTo(width, baseY - 56);
+        ctx.moveTo(0, baseY - 17);
+        ctx.lineTo(width, baseY - 17);
+        ctx.stroke();
+
+        // Vertical schoolyard iron pickets with small pointed finial tips
+        ctx.lineWidth = 1.55;
+        ctx.beginPath();
+        for (let px = 8; px < width; px += 11) {
+            ctx.moveTo(px, baseY - 12);
+            ctx.lineTo(px, baseY - 60);
+        }
+        ctx.stroke();
+        ctx.fillStyle = railCol;
+        for (let px = 8; px < width; px += 11) {
+            ctx.beginPath();
+            ctx.moveTo(px - 2.1, baseY - 58);
+            ctx.lineTo(px, baseY - 63);
+            ctx.lineTo(px + 2.1, baseY - 58);
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        // Terracotta-brick schoolyard pillars with cream stone caps every 156px
+        const pillarFill = lerpRgb([248, 113, 113], [127, 29, 29], nf);
+        const capFill = lerpRgb([241, 245, 249], [100, 116, 139], nf);
+        for (let kx = 128; kx < width - 60; kx += 156) {
+            ctx.fillStyle = pillarFill;
+            ctx.strokeStyle = railCol;
+            ctx.lineWidth = 1.15;
+            ctx.fillRect(kx - 7, baseY - 62, 14, 62);
+            ctx.strokeRect(kx - 7, baseY - 62, 14, 62);
+
+            ctx.fillStyle = capFill;
+            ctx.fillRect(kx - 9, baseY - 66, 18, 5);
+            ctx.strokeRect(kx - 9, baseY - 66, 18, 5);
+        }
+
+        ctx.restore();
+    };
 
     if (nf <= 0.005) {
         if (isBeach) {
@@ -28,18 +242,33 @@ export function drawSkyAndStars(ctx, width, groundY, elapsed, nightFactor = 0, s
             schoolSky.addColorStop(0.6, '#f0f9ff');
             schoolSky.addColorStop(1, '#fefce8');
             ctx.fillStyle = schoolSky;
+        } else if (isTownSquare) {
+            const townSky = ctx.createLinearGradient(0, 0, 0, skyH);
+            townSky.addColorStop(0, '#f0f9ff');
+            townSky.addColorStop(0.6, '#fff7ed');
+            townSky.addColorStop(1, '#fef3c7');
+            ctx.fillStyle = townSky;
+        } else if (isSkiResort) {
+            const skiSky = ctx.createLinearGradient(0, 0, 0, skyH);
+            skiSky.addColorStop(0, '#dbeafe');
+            skiSky.addColorStop(0.58, '#eff6ff');
+            skiSky.addColorStop(1, '#f8fafc');
+            ctx.fillStyle = skiSky;
         } else {
             ctx.fillStyle = '#ffffff';
         }
         ctx.fillRect(0, 0, width, skyH);
+        drawAlpineBackdrop();
+        drawTownSquareBackdrop();
+        drawSchoolyardBackdrop();
         ctx.restore();
         return;
     }
 
     const skyGrad = ctx.createLinearGradient(0, 0, 0, skyH);
-    const topDay = isBeach ? [224, 242, 254] : (isSchoolyard ? [248, 250, 252] : [255, 255, 255]);
-    const midDay = isBeach ? [240, 249, 255] : (isSchoolyard ? [240, 249, 255] : [255, 255, 255]);
-    const lowDay = isBeach ? [255, 251, 235] : (isSchoolyard ? [254, 252, 232] : [255, 255, 255]);
+    const topDay = isBeach ? [224, 242, 254] : (isSchoolyard ? [248, 250, 252] : (isTownSquare ? [240, 249, 255] : (isSkiResort ? [219, 234, 254] : [255, 255, 255])));
+    const midDay = isBeach ? [240, 249, 255] : (isSchoolyard ? [240, 249, 255] : (isTownSquare ? [255, 247, 237] : (isSkiResort ? [239, 246, 255] : [255, 255, 255])));
+    const lowDay = isBeach ? [255, 251, 235] : (isSchoolyard ? [254, 252, 232] : (isTownSquare ? [254, 243, 199] : (isSkiResort ? [248, 250, 252] : [255, 255, 255])));
     skyGrad.addColorStop(0, lerpRgb(topDay, [26, 51, 86], nf));
     skyGrad.addColorStop(0.55, lerpRgb(midDay, [40, 72, 118], nf));
     skyGrad.addColorStop(1, lerpRgb(lowDay, [64, 102, 152], nf));
@@ -97,6 +326,9 @@ export function drawSkyAndStars(ctx, width, groundY, elapsed, nightFactor = 0, s
         }
     }
 
+    drawAlpineBackdrop();
+    drawTownSquareBackdrop();
+    drawSchoolyardBackdrop();
     ctx.restore();
 }
 
@@ -465,35 +697,36 @@ function drawSchoolhouse(ctx, sx, baseY, scale, seed, nightFactor = 0) {
     const nf = Math.max(0, Math.min(1, nightFactor));
     const windowGlow = nf > 0.35;
 
-    // Warm terracotta-red brick school building
-    sketchPolygon(ctx, [[-42, 2], [-42, -96], [42, -96], [42, 2]], seed, '#fca5a5', PENCIL, 1.7, 0.45, '#f87171');
-    // Cream stone corner quoins & base sill
-    sketchRoundedRect(ctx, -44, -6, 88, 8, 2, seed + 2, '#e2e8f0', PENCIL, 1.25);
+    // Warm terracotta-red two-story brick school building
+    sketchPolygon(ctx, [[-48, 2], [-48, -126], [48, -126], [48, 2]], seed, '#fca5a5', PENCIL, 1.75, 0.45, '#f87171');
+    // Cream stone base sill & horizontal stringcourse between floors
+    sketchRoundedRect(ctx, -50, -6, 100, 8, 2, seed + 2, '#e2e8f0', PENCIL, 1.25);
+    sketchRoundedRect(ctx, -49, -64, 98, 5, 1.5, seed + 3, '#f1f5f9', PENCIL, 1.1);
 
-    // Pitched roof gable + little bell cupola
-    sketchPolygon(ctx, [[-48, -94], [0, -138], [48, -94]], seed + 4, '#dc2626', PENCIL, 1.75, 0.55, '#b91c1c');
-    sketchPolygon(ctx, [[-11, -134], [-11, -152], [11, -152], [11, -134]], seed + 6, '#fef3c7', PENCIL, 1.35);
-    sketchPolygon(ctx, [[-14, -152], [0, -166], [14, -152]], seed + 7, '#b91c1c', PENCIL, 1.35);
+    // Pitched roof gable + taller bell cupola
+    sketchPolygon(ctx, [[-55, -124], [0, -174], [55, -124]], seed + 4, '#dc2626', PENCIL, 1.8, 0.55, '#b91c1c');
+    sketchPolygon(ctx, [[-12, -170], [-12, -190], [12, -190], [12, -170]], seed + 6, '#fef3c7', PENCIL, 1.35);
+    sketchPolygon(ctx, [[-16, -190], [0, -206], [16, -190]], seed + 7, '#b91c1c', PENCIL, 1.35);
     // Brass school bell hanging in cupola
-    sketchEllipse(ctx, 0, -142, 4.2, 4.8, seed + 8, '#facc15', PENCIL, 1.15);
+    sketchEllipse(ctx, 0, -179, 4.5, 5.2, seed + 8, '#facc15', PENCIL, 1.15);
 
     // Round white school clock on gable
-    sketchEllipse(ctx, 0, -110, 10.5, 10.5, seed + 10, '#ffffff', PENCIL, 1.4);
+    sketchEllipse(ctx, 0, -142, 11.5, 11.5, seed + 10, '#ffffff', PENCIL, 1.4);
     ctx.strokeStyle = INK;
     ctx.lineWidth = 1.35;
     ctx.beginPath();
-    ctx.moveTo(0, -110);
-    ctx.lineTo(0, -116);
-    ctx.moveTo(0, -110);
-    ctx.lineTo(5, -108);
+    ctx.moveTo(0, -142);
+    ctx.lineTo(0, -149);
+    ctx.moveTo(0, -142);
+    ctx.lineTo(5.5, -140);
     ctx.stroke();
 
-    // Wooden arched entrance door
+    // Wooden arched entrance door centered at bottom
     ctx.beginPath();
-    ctx.moveTo(-12, 2);
-    ctx.lineTo(-12, -32);
-    ctx.arc(0, -32, 12, Math.PI, 0, false);
-    ctx.lineTo(12, 2);
+    ctx.moveTo(-13, 2);
+    ctx.lineTo(-13, -34);
+    ctx.arc(0, -34, 13, Math.PI, 0, false);
+    ctx.lineTo(13, 2);
     ctx.closePath();
     ctx.fillStyle = '#b45309';
     ctx.fill();
@@ -502,20 +735,27 @@ function drawSchoolhouse(ctx, sx, baseY, scale, seed, nightFactor = 0) {
     ctx.stroke();
     ctx.fillStyle = '#facc15';
     ctx.beginPath();
-    ctx.arc(6.5, -16, 1.8, 0, Math.PI * 2);
+    ctx.arc(7, -17, 1.9, 0, Math.PI * 2);
     ctx.fill();
 
-    // Two square classroom windows (glowing warm yellow at night)
-    for (const wx of [-31, 17]) {
-        const wFill = windowGlow ? lerpRgb([224, 242, 254], [254, 240, 138], Math.min(1, (nf - 0.35) / 0.45)) : '#e0f2fe';
-        sketchRoundedRect(ctx, wx, -82, 15, 18, 2, seed + wx, wFill, PENCIL, 1.3);
+    // Two rows of classroom windows (glowing warm yellow at night)
+    const wFill = windowGlow ? lerpRgb([224, 242, 254], [254, 240, 138], Math.min(1, (nf - 0.35) / 0.45)) : '#e0f2fe';
+    const windowPositions = [
+        { wx: -37, wy: -112, s: 10 },
+        { wx: -8, wy: -112, s: 11 },
+        { wx: 21, wy: -112, s: 12 },
+        { wx: -37, wy: -50, s: 20 },
+        { wx: 21, wy: -50, s: 21 },
+    ];
+    for (const { wx, wy, s } of windowPositions) {
+        sketchRoundedRect(ctx, wx, wy, 16, 20, 2, seed + s, wFill, PENCIL, 1.3);
         ctx.strokeStyle = PENCIL;
         ctx.lineWidth = 1.0;
         ctx.beginPath();
-        ctx.moveTo(wx + 7.5, -82);
-        ctx.lineTo(wx + 7.5, -64);
-        ctx.moveTo(wx, -73);
-        ctx.lineTo(wx + 15, -73);
+        ctx.moveTo(wx + 8, wy);
+        ctx.lineTo(wx + 8, wy + 20);
+        ctx.moveTo(wx, wy + 10);
+        ctx.lineTo(wx + 16, wy + 10);
         ctx.stroke();
     }
 
@@ -571,7 +811,387 @@ function drawBasketballHoop(ctx, bx, baseY, seed) {
     ctx.restore();
 }
 
-export function drawParkEdgeTrees(ctx, width, groundY, elapsed, scene = 'park', nightFactor = 0) {
+function drawTownCandyShop(ctx, cx, baseY, scale, seed, nightFactor = 0) {
+    const nf = Math.max(0, Math.min(1, nightFactor));
+    ctx.save();
+    ctx.translate(cx, baseY);
+    ctx.scale(scale, scale);
+
+    // Cream European stone shop body (taller & wider two-level proportions)
+    sketchRoundedRect(ctx, -50, -134, 100, 134, 4, seed + 1, '#fffbeb', PENCIL, 1.8, '#f5ebe0');
+
+    // Old-world terracotta pitched roof with chimney
+    sketchPolygon(ctx, [[-36, -174], [-24, -174], [-24, -150], [-36, -150]], seed + 3, '#c2410c', PENCIL, 1.4, 0.35, '#9a3412');
+    sketchPolygon(ctx, [[-56, -132], [0, -178], [56, -132]], seed + 5, '#ea580c', PENCIL, 1.8, 0.52, '#c2410c');
+    // Attic dormer round window
+    sketchEllipse(ctx, 0, -151, 8.5, 8.5, seed + 8, '#fef08a', PENCIL, 1.35, 0.2);
+
+    // "Candy Shop" decorative signboard above awning
+    sketchRoundedRect(ctx, -46, -118, 92, 23, 4, seed + 10, '#fff1f2', '#9d174d', 1.6);
+    ctx.save();
+    ctx.strokeStyle = '#f43f5e';
+    ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    ctx.roundRect(-43, -115, 86, 17, 2.5);
+    ctx.stroke();
+    ctx.font = '800 13px "Fredoka", "Nunito", system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#9d174d';
+    ctx.fillText('Candy Shop', 0, -106);
+    ctx.restore();
+
+    // Cute hanging swirl lollipop sign projecting on right bracket
+    ctx.strokeStyle = PENCIL;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(49, -104);
+    ctx.lineTo(57, -104);
+    ctx.stroke();
+    sketchEllipse(ctx, 64, -104, 9.5, 9.5, seed + 11, '#f472b6', PENCIL, 1.4, 0.25);
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1.85;
+    ctx.beginPath();
+    ctx.arc(64, -104, 5.2, 0, Math.PI * 1.45);
+    ctx.stroke();
+
+    // Scalloped pink-and-white striped candy shop awning
+    const stripeCount = 8;
+    const awW = 104;
+    const sw = awW / stripeCount;
+    for (let i = 0; i < stripeCount; i++) {
+        const x0 = -52 + i * sw;
+        const fill = i % 2 === 0 ? '#fb7185' : '#ffffff';
+        ctx.fillStyle = fill;
+        ctx.strokeStyle = PENCIL;
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(x0, -88);
+        ctx.lineTo(x0 + sw, -88);
+        ctx.lineTo(x0 + sw, -72);
+        ctx.arc(x0 + sw * 0.5, -72, sw * 0.5, 0, Math.PI);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+    }
+
+    // Wooden shop door on left
+    sketchRoundedRect(ctx, -42, -56, 25, 56, 3, seed + 20, '#92400e', PENCIL, 1.5, '#78350f');
+    ctx.fillStyle = '#fde047';
+    ctx.beginPath();
+    ctx.arc(-22, -28, 2.3, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Glowing candy display window with colorful jars & treats
+    const winFill = lerpRgb([224, 242, 254], [254, 240, 138], Math.min(1, nf * 1.15));
+    sketchRoundedRect(ctx, -10, -58, 52, 36, 3, seed + 25, winFill, PENCIL, 1.5, null);
+    const jars = [
+        { x: -4, h: 15, c: '#f43f5e' },
+        { x: 9, h: 18, c: '#38bdf8' },
+        { x: 22, h: 14, c: '#a855f7' },
+        { x: 34, h: 17, c: '#10b981' },
+    ];
+    for (const jar of jars) {
+        ctx.fillStyle = jar.c;
+        ctx.fillRect(jar.x, -24 - jar.h, 8, jar.h);
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.arc(jar.x + 4, -30 - jar.h, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+    }
+
+    ctx.restore();
+}
+
+function drawIceCreamVan(ctx, vx, baseY, scale, seed, nightFactor = 0, elapsed = 0) {
+    const nf = Math.max(0, Math.min(1, nightFactor));
+    const pulse = 0.5 + 0.5 * Math.sin(elapsed * 4.5);
+    ctx.save();
+    ctx.translate(vx, baseY);
+    ctx.scale(scale, scale);
+
+    // Van body (facing left toward Town Square!)
+    sketchPolygon(
+        ctx,
+        [
+            [-46, -12],
+            [-46, -34],
+            [-36, -58],
+            [42, -58],
+            [46, -12],
+        ],
+        seed + 1,
+        '#fffbeb',
+        PENCIL,
+        1.7,
+        0.35
+    );
+    // Pastel mint lower stripe panel
+    sketchPolygon(
+        ctx,
+        [
+            [-46, -12],
+            [-46, -30],
+            [45, -30],
+            [46, -12],
+        ],
+        seed + 4,
+        '#a7f3d0',
+        PENCIL,
+        1.45,
+        0.4,
+        '#6ee7b7'
+    );
+
+    // Cab windshield
+    sketchPolygon(ctx, [[-41, -34], [-34, -52], [-20, -52], [-20, -34]], seed + 7, '#bae6fd', PENCIL, 1.35, 0.2);
+
+    // Serving counter window & pastel pink/white striped canopy
+    const counterWin = lerpRgb([224, 242, 254], [254, 240, 138], nf * 0.9);
+    sketchRoundedRect(ctx, -12, -51, 46, 20, 2, seed + 10, counterWin, PENCIL, 1.4, null);
+    for (let i = 0; i < 6; i++) {
+        const sx = -14 + i * 8.2;
+        ctx.fillStyle = i % 2 === 0 ? '#f472b6' : '#ffffff';
+        ctx.strokeStyle = PENCIL;
+        ctx.lineWidth = 1.15;
+        ctx.fillRect(sx, -55, 8.2, 8);
+        ctx.strokeRect(sx, -55, 8.2, 8);
+    }
+
+    // Playful roof-top waffle cone shifted left so roof neon sign stands cleanly
+    sketchPolygon(ctx, [[-32, -60], [-20, -60], [-26, -77]], seed + 15, '#eab308', PENCIL, 1.3, 0.3, '#ca8a04');
+    sketchEllipse(ctx, -26, -80, 6.2, 5.6, seed + 16, '#fbcfe8', PENCIL, 1.25, 0.2);
+    sketchEllipse(ctx, -26, -86, 4.8, 4.4, seed + 17, '#fef08a', PENCIL, 1.2, 0.2);
+
+    // Roof-mounted glowing neon "Ice Cream" sign
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(-10, -58);
+    ctx.lineTo(-10, -64);
+    ctx.moveTo(36, -58);
+    ctx.lineTo(36, -64);
+    ctx.stroke();
+
+    ctx.save();
+    ctx.fillStyle = '#1e1b4b';
+    ctx.beginPath();
+    ctx.roundRect(-18, -85, 64, 21, 4.5);
+    ctx.fill();
+
+    // Cyan neon border tube glow + bright inner core
+    ctx.shadowColor = '#22d3ee';
+    ctx.shadowBlur = 9 + 4 * nf + 3 * pulse;
+    ctx.strokeStyle = '#22d3ee';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.roundRect(-18, -85, 64, 21, 4.5);
+    ctx.stroke();
+
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = '#ecfeff';
+    ctx.lineWidth = 1.0;
+    ctx.beginPath();
+    ctx.roundRect(-18, -85, 64, 21, 4.5);
+    ctx.stroke();
+
+    // Magenta neon "Ice Cream" lettering
+    ctx.font = '800 11px "Fredoka", "Nunito", system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.shadowColor = '#ec4899';
+    ctx.shadowBlur = 10 + 5 * nf + 3 * pulse;
+    ctx.fillStyle = '#f472b6';
+    ctx.fillText('Ice Cream', 14, -74.5);
+    ctx.fillText('Ice Cream', 14, -74.5);
+    ctx.shadowBlur = 2;
+    ctx.fillStyle = '#fff1f9';
+    ctx.fillText('Ice Cream', 14, -74.5);
+    ctx.restore();
+
+    // Front headlight (warm glow at night)
+    ctx.fillStyle = nf > 0.2 ? '#fde047' : '#fef9c3';
+    ctx.strokeStyle = PENCIL;
+    ctx.lineWidth = 1.25;
+    ctx.beginPath();
+    ctx.arc(-45, -22, 3.6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Two round rubber wheels resting on cobblestone
+    for (const wx of [-28, 25]) {
+        sketchEllipse(ctx, wx, -9, 9.5, 9.5, seed + 30 + wx, '#334155', PENCIL, 1.5, 0.25);
+        sketchEllipse(ctx, wx, -9, 4.2, 4.2, seed + 40 + wx, '#e2e8f0', PENCIL, 1.1, 0.1);
+    }
+
+    ctx.restore();
+}
+
+function drawSkiChalet(ctx, cx, baseY, scale, seed, nightFactor = 0, showRackSkis = true) {
+    const nf = Math.max(0, Math.min(1, nightFactor));
+    ctx.save();
+    ctx.translate(cx, baseY);
+    ctx.scale(scale, scale);
+
+    // Warm alpine timber lodge body
+    sketchRoundedRect(ctx, -40, -86, 80, 86, 3, seed + 1, '#92400e', PENCIL, 1.75, '#78350f');
+    // Stone chimney + warm steep roof covered in snow
+    sketchPolygon(ctx, [[16, -124], [28, -124], [28, -100], [16, -100]], seed + 3, '#78716c', PENCIL, 1.35, 0.35, '#57534e');
+    sketchPolygon(ctx, [[-48, -84], [0, -124], [48, -84]], seed + 5, '#451a03', PENCIL, 1.8, 0.45);
+    // Thick white snow layer atop roof
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = PENCIL;
+    ctx.lineWidth = 1.45;
+    ctx.beginPath();
+    ctx.moveTo(-49, -83);
+    ctx.lineTo(0, -126);
+    ctx.lineTo(49, -83);
+    ctx.quadraticCurveTo(42, -76, 32, -82);
+    ctx.quadraticCurveTo(18, -76, 0, -83);
+    ctx.quadraticCurveTo(-18, -76, -32, -82);
+    ctx.quadraticCurveTo(-42, -76, -49, -83);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Wooden cabin door & glowing amber cabin windows
+    sketchRoundedRect(ctx, -32, -46, 20, 46, 2.5, seed + 12, '#713f12', PENCIL, 1.4, '#451a03');
+    ctx.fillStyle = '#fde047';
+    ctx.beginPath();
+    ctx.arc(-16, -23, 2.0, 0, Math.PI * 2);
+    ctx.fill();
+
+    const winFill = lerpRgb([254, 240, 138], [253, 224, 71], nf);
+    sketchRoundedRect(ctx, -2, -52, 28, 22, 2.5, seed + 16, winFill, PENCIL, 1.45, null);
+    ctx.strokeStyle = PENCIL;
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(12, -52);
+    ctx.lineTo(12, -30);
+    ctx.moveTo(-2, -41);
+    ctx.lineTo(26, -41);
+    ctx.stroke();
+
+    // Wooden ski rack beside the chalet on the right edge (x = 44..62)
+    ctx.strokeStyle = '#78350f';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(45, 0);
+    ctx.lineTo(45, -36);
+    ctx.moveTo(61, 0);
+    ctx.lineTo(61, -36);
+    ctx.moveTo(43, -28);
+    ctx.lineTo(63, -28);
+    ctx.moveTo(43, -10);
+    ctx.lineTo(63, -10);
+    ctx.stroke();
+
+    if (showRackSkis) {
+        // Pair of upright rose-pink & teal skis + poles waiting in rack
+        for (const [sx, col] of [[49, '#f472b6'], [55, '#14b8a6']]) {
+            sketchRoundedRect(ctx, sx - 2, -46, 4, 45, 2, seed + sx, col, PENCIL, 1.15);
+        }
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(59.5, -43);
+        ctx.lineTo(59.5, -1);
+        ctx.stroke();
+    }
+
+    ctx.restore();
+}
+
+function drawSnowyPine(ctx, px, baseY, scale, seed, elapsed) {
+    const sway = Math.sin(elapsed * 1.4 + seed * 0.1) * 0.02;
+    ctx.save();
+    ctx.translate(px, baseY);
+    ctx.scale(scale, scale);
+    ctx.rotate(sway);
+
+    // Trunk
+    sketchRoundedRect(ctx, -6.5, -30, 13, 32, 2, seed + 1, '#78350f', PENCIL, 1.5, '#451a03');
+
+    // Three layered pine bough triangles topped with snow caps
+    const tiers = [
+        { yBot: -26, yTop: -76, halfW: 38 },
+        { yBot: -56, yTop: -104, halfW: 31 },
+        { yBot: -84, yTop: -128, halfW: 23 },
+    ];
+    tiers.forEach((t, idx) => {
+        sketchPolygon(
+            ctx,
+            [[-t.halfW, t.yBot], [0, t.yTop], [t.halfW, t.yBot]],
+            seed + 10 + idx * 5,
+            '#166534',
+            PENCIL,
+            1.6,
+            0.42,
+            '#14532d'
+        );
+        // Snowy frosting on upper half of bough
+        const midY = t.yTop + (t.yBot - t.yTop) * 0.44;
+        const midW = t.halfW * 0.44;
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = PENCIL;
+        ctx.lineWidth = 1.15;
+        ctx.beginPath();
+        ctx.moveTo(0, t.yTop);
+        ctx.lineTo(-midW, midY);
+        ctx.quadraticCurveTo(-midW * 0.4, midY + 4, 0, midY + 1);
+        ctx.quadraticCurveTo(midW * 0.4, midY + 4, midW, midY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+    });
+
+    ctx.restore();
+}
+
+function drawSkiLiftTower(ctx, lx, baseY, scale, seed) {
+    ctx.save();
+    ctx.translate(lx, baseY);
+    ctx.scale(scale, scale);
+
+    // Steel ski-lift pylon + cross-arm
+    ctx.strokeStyle = '#475569';
+    ctx.lineWidth = 5.0;
+    ctx.lineCap = 'round';
+    sketchLine(ctx, 14, 2, 14, -148, seed + 1, 0.2);
+    sketchLine(ctx, -18, -138, 30, -138, seed + 2, 0.2);
+
+    // Red pulley wheel & suspended chairlift seat
+    sketchEllipse(ctx, -16, -138, 6.5, 6.5, seed + 4, '#ef4444', PENCIL, 1.3, 0.2);
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(-16, -132);
+    ctx.lineTo(-16, -104);
+    ctx.lineTo(-4, -104);
+    ctx.stroke();
+    sketchRoundedRect(ctx, -28, -104, 22, 6, 2, seed + 6, '#38bdf8', PENCIL, 1.3, '#0284c7');
+    sketchRoundedRect(ctx, -28, -118, 5, 16, 2, seed + 7, '#38bdf8', PENCIL, 1.2, '#0284c7');
+
+    ctx.restore();
+}
+
+export function drawParkEdgeTrees(ctx, width, groundY, elapsed, scene = 'park', nightFactor = 0, opts = {}) {
+    if (scene === 'skiResort') {
+        const showRackSkis = opts.showRackSkis !== false;
+        drawSkiChalet(ctx, width >= 960 ? 58 : 34, groundHeightAt(groundY, 50) + 2, width >= 960 ? 1.0 : 0.76, 910, nightFactor, showRackSkis);
+        drawSnowyPine(ctx, width - 48, groundHeightAt(groundY, width - 48) + 2, 0.98, 940, elapsed);
+        if (width >= 960) {
+            drawSkiLiftTower(ctx, width - 118, groundHeightAt(groundY, width - 118) + 2, 0.95, 960);
+        }
+        return;
+    }
+
+    if (scene === 'townSquare') {
+        drawTownCandyShop(ctx, width >= 960 ? 64 : 42, groundHeightAt(groundY, 56) + 2, width >= 960 ? 1.04 : 0.78, 810, nightFactor);
+        drawIceCreamVan(ctx, width >= 960 ? width - 70 : width - 52, groundHeightAt(groundY, width - 64) + 2, width >= 960 ? 1.04 : 0.78, 860, nightFactor, elapsed);
+        return;
+    }
+
     if (scene === 'beach') {
         drawPalmTree(ctx, 44, groundHeightAt(groundY, 44) + 2, 0.94, 1, 412, elapsed);
         if (width >= 960) {
@@ -586,9 +1206,9 @@ export function drawParkEdgeTrees(ctx, width, groundY, elapsed, scene = 'park', 
     }
 
     if (scene === 'schoolyard') {
-        drawSchoolhouse(ctx, width >= 960 ? 54 : 26, groundHeightAt(groundY, 44) + 2, width >= 960 ? 0.92 : 0.72, 710, nightFactor);
+        drawSchoolhouse(ctx, width >= 960 ? 66 : 36, groundHeightAt(groundY, 56) + 2, width >= 960 ? 1.04 : 0.78, 710, nightFactor);
         if (width >= 960) {
-            drawParkTree(ctx, 116, groundHeightAt(groundY, 116) + 2, 0.56, 730, elapsed);
+            drawParkTree(ctx, 142, groundHeightAt(groundY, 142) + 2, 0.56, 730, elapsed);
         }
         drawParkTree(ctx, width - 48, groundHeightAt(groundY, width - 48) + 2, 0.9, 760, elapsed);
         if (width >= 960) {
@@ -613,9 +1233,11 @@ export function drawPondWater(ctx, width, height, groundY, elapsed, nightFactor 
     const nf = Math.max(0, Math.min(1, nightFactor));
     const isBeach = scene === 'beach';
     const isSchoolyard = scene === 'schoolyard';
+    const isTownSquare = scene === 'townSquare';
+    const isSkiResort = scene === 'skiResort';
     ctx.save();
 
-    // Soft light-blue pond (park), turquoise ocean (beach), or tiled courtyard splash pool (schoolyard)
+    // Soft light-blue pond (park), turquoise ocean (beach), tiled pool (schoolyard), stone fountain (townSquare), or glacial lake (skiResort)
     const pondGrad = ctx.createLinearGradient(0, groundY + 4, 0, height);
     if (isBeach) {
         pondGrad.addColorStop(0, lerpRgb([103, 232, 249], [20, 83, 136], nf));
@@ -625,6 +1247,14 @@ export function drawPondWater(ctx, width, height, groundY, elapsed, nightFactor 
         pondGrad.addColorStop(0, lerpRgb([125, 211, 252], [28, 72, 122], nf));
         pondGrad.addColorStop(0.55, lerpRgb([56, 189, 248], [32, 82, 136], nf));
         pondGrad.addColorStop(1, lerpRgb([14, 165, 233], [40, 96, 152], nf));
+    } else if (isTownSquare) {
+        pondGrad.addColorStop(0, lerpRgb([147, 197, 253], [30, 64, 118], nf));
+        pondGrad.addColorStop(0.55, lerpRgb([96, 165, 250], [34, 76, 134], nf));
+        pondGrad.addColorStop(1, lerpRgb([59, 130, 246], [42, 88, 146], nf));
+    } else if (isSkiResort) {
+        pondGrad.addColorStop(0, lerpRgb([186, 230, 253], [22, 62, 110], nf));
+        pondGrad.addColorStop(0.55, lerpRgb([125, 211, 252], [28, 74, 128], nf));
+        pondGrad.addColorStop(1, lerpRgb([56, 189, 248], [36, 86, 144], nf));
     } else {
         pondGrad.addColorStop(0, lerpRgb([186, 230, 253], [30, 73, 118], nf));
         pondGrad.addColorStop(0.55, lerpRgb([207, 234, 251], [42, 93, 143], nf));
@@ -726,7 +1356,28 @@ export function drawPondWater(ctx, width, height, groundY, elapsed, nightFactor 
         ctx.restore();
     }
 
-    if (!isBeach && !isSchoolyard) {
+    if (isSkiResort) {
+        // Small floating ice floes bobbing gently on the icy alpine lake
+        const floes = [
+            [width * 0.25, 24],
+            [width * 0.56, 33],
+            [width * 0.80, 22],
+        ];
+        ctx.globalAlpha = 0.88;
+        for (let i = 0; i < floes.length; i++) {
+            const fx = floes[i][0] + Math.sin(elapsed * 0.85 + i * 2.1) * 3;
+            const fy = groundHeightAt(groundY, fx) + floes[i][1];
+            if (fy < height - 12) {
+                ctx.fillStyle = lerpRgb([240, 249, 255], [147, 197, 253], nf * 0.65);
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 1.15;
+                ctx.beginPath();
+                ctx.ellipse(fx, fy, 13, 4.5, 0.04, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+            }
+        }
+    } else if (!isBeach && !isSchoolyard) {
         // Little floating lily pads on the park pond
         const pads = [
             [width * 0.24, 24],
@@ -758,8 +1409,10 @@ export function drawGrassStrip(ctx, width, groundY, elapsed, scene = 'park') {
     ctx.save();
     const isBeach = scene === 'beach';
     const isSchoolyard = scene === 'schoolyard';
+    const isTownSquare = scene === 'townSquare';
+    const isSkiResort = scene === 'skiResort';
 
-    // Layered hand-drawn green grass (park), golden sand (beach), or warm schoolyard stone curb (schoolyard)
+    // Layered hand-drawn grass (park), golden sand (beach), stone curb (schoolyard), cobblestone (townSquare), or crisp snow bank (skiResort)
     const strokes = isBeach
         ? [
             { color: '#d97706', width: 6.4, offsetY: 2.9, alpha: 0.78 },
@@ -772,11 +1425,23 @@ export function drawGrassStrip(ctx, width, groundY, elapsed, scene = 'park') {
                 { color: '#94a3b8', width: 4.8, offsetY: 0, alpha: 0.95 },
                 { color: '#e2e8f0', width: 3.0, offsetY: -2.2, alpha: 0.95 },
             ]
-            : [
-                { color: '#4d7c0f', width: 6.2, offsetY: 2.8, alpha: 0.78 },
-                { color: '#65a30d', width: 4.3, offsetY: 0, alpha: 0.95 },
-                { color: '#84cc16', width: 2.4, offsetY: -2.0, alpha: 0.85 },
-            ]);
+            : (isTownSquare
+                ? [
+                    { color: '#78716c', width: 7.4, offsetY: 2.8, alpha: 0.88 },
+                    { color: '#a8a29e', width: 5.2, offsetY: 0, alpha: 0.95 },
+                    { color: '#e7e5e4', width: 3.0, offsetY: -2.3, alpha: 0.96 },
+                ]
+                : (isSkiResort
+                    ? [
+                        { color: '#93c5fd', width: 7.2, offsetY: 2.8, alpha: 0.88 },
+                        { color: '#e0f2fe', width: 5.4, offsetY: 0, alpha: 0.97 },
+                        { color: '#ffffff', width: 3.4, offsetY: -2.3, alpha: 0.98 },
+                    ]
+                    : [
+                        { color: '#4d7c0f', width: 6.2, offsetY: 2.8, alpha: 0.78 },
+                        { color: '#65a30d', width: 4.3, offsetY: 0, alpha: 0.95 },
+                        { color: '#84cc16', width: 2.4, offsetY: -2.0, alpha: 0.85 },
+                    ])));
     for (const s of strokes) {
         ctx.beginPath();
         for (let x = 0; x <= width; x += 16) {
@@ -790,6 +1455,39 @@ export function drawGrassStrip(ctx, width, groundY, elapsed, scene = 'park') {
         ctx.lineJoin = 'round';
         ctx.globalAlpha = s.alpha;
         ctx.stroke();
+    }
+
+    if (isSkiResort) {
+        // Fresh sparkling snowdrifts along the ski slope edge
+        ctx.globalAlpha = 0.86;
+        for (let x = 32; x < width - 24; x += 58) {
+            const gy = groundHeightAt(groundY, x);
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.ellipse(x, gy - 1.5, 9, 2.4, 0, Math.PI, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#bae6fd';
+            ctx.beginPath();
+            ctx.arc(x + 22, gy + 1.5, 1.3, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        ctx.restore();
+        return;
+    }
+
+    if (isTownSquare) {
+        // Old European cobblestone paver arcs along the town plaza
+        ctx.globalAlpha = 0.78;
+        ctx.strokeStyle = '#57534e';
+        ctx.lineWidth = 1.2;
+        for (let x = 18; x < width - 16; x += 22) {
+            const gy = groundHeightAt(groundY, x);
+            ctx.beginPath();
+            ctx.arc(x, gy + 1.2, 8.5, Math.PI, 0);
+            ctx.stroke();
+        }
+        ctx.restore();
+        return;
     }
 
     if (isSchoolyard) {
@@ -1295,16 +1993,17 @@ export function drawWoodenBox(ctx, box, elapsed, canvasWidth = 1280) {
 
     const w = 52;
     const h = 46;
+    const isSliding = box.pondPhase === 'sliding';
     const isFloating = box.pondPhase === 'floating';
     const isSinking = box.pondPhase === 'sinking';
     const isRestingLow = isSinking && box.sinkStage === 'resting';
-    const inWaterline = isFloating || isSinking;
-    const isPond = inWaterline || box.pondPhase === 'sliding';
+    const inWaterline = isSliding || isFloating || isSinking;
+    const isPond = inWaterline;
     const isAirOrFading = box.pondPhase === 'air' || box.pondPhase === 'fading';
     const bob = isFloating
         ? Math.sin(elapsed * 2.2 + box.id) * 2.2
         : (isRestingLow ? Math.sin(elapsed * 1.9 + box.id) * 1.3 : 0);
-    const sinkY = isSinking ? (box.sinkDepth || 0) : 0;
+    const sinkY = (isSinking || isSliding) ? (box.sinkDepth || 0) : 0;
 
     let landTilt = 0;
     let landShiftX = 0;
@@ -1417,6 +2116,51 @@ export function drawWoodenBox(ctx, box, elapsed, canvasWidth = 1280) {
         ctx.strokeStyle = PENCIL;
         ctx.lineWidth = 1.5;
         ctx.stroke();
+        ctx.restore();
+    }
+
+    // Shimmering rays from the sky highlighting the landed correct box (Mrs. Nicole's phone hint)
+    if (!isPond && box.hintHighlighted && !box.opened && box.landed) {
+        const beamPulse = 0.78 + 0.22 * Math.sin(elapsed * 5.2);
+        const beamTop = -(y + landBounceY) - 24;
+        ctx.save();
+        const beamGrad = ctx.createLinearGradient(0, beamTop, 0, 6);
+        beamGrad.addColorStop(0, 'rgba(254, 240, 138, 0.03)');
+        beamGrad.addColorStop(0.55, `rgba(253, 224, 71, ${(0.22 * beamPulse).toFixed(3)})`);
+        beamGrad.addColorStop(1, `rgba(250, 204, 21, ${(0.42 * beamPulse).toFixed(3)})`);
+        ctx.fillStyle = beamGrad;
+        ctx.beginPath();
+        ctx.moveTo(-38, beamTop);
+        ctx.lineTo(38, beamTop);
+        ctx.lineTo(46, 4);
+        ctx.lineTo(-46, 4);
+        ctx.closePath();
+        ctx.fill();
+
+        // Three inner luminous sunbeam shafts + sparkle motes
+        ctx.fillStyle = `rgba(255, 251, 235, ${(0.24 * beamPulse).toFixed(3)})`;
+        for (const [tx, bx0, bx1] of [[-18, -28, -14], [0, -10, 10], [18, 14, 28]]) {
+            ctx.beginPath();
+            ctx.moveTo(tx - 6, beamTop);
+            ctx.lineTo(tx + 6, beamTop);
+            ctx.lineTo(bx1, 2);
+            ctx.lineTo(bx0, 2);
+            ctx.closePath();
+            ctx.fill();
+        }
+        ctx.fillStyle = '#fef08a';
+        for (let i = 0; i < 4; i++) {
+            const spX = -22 + i * 15 + Math.sin(elapsed * 2.7 + i) * 4;
+            const spY = -h - 14 - ((elapsed * 28 + i * 19) % 44);
+            ctx.beginPath();
+            ctx.arc(spX, spY, 2.2, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // Golden aura around the crate itself
+        ctx.shadowColor = '#facc15';
+        ctx.shadowBlur = 12 * beamPulse;
+        sketchRoundedRect(ctx, -w * 0.5 - 5, -h - 5, w + 10, h + 10, 9, box.id * 29, null, '#facc15', 2.8);
         ctx.restore();
     }
 
@@ -1558,11 +2302,12 @@ export function drawWoodenBox(ctx, box, elapsed, canvasWidth = 1280) {
 
 export function drawApple(ctx, apple, elapsed) {
     if (!apple) return;
+    const isSliding = apple.pondPhase === 'sliding';
     const isFloating = apple.pondPhase === 'floating';
     const isSinking = apple.pondPhase === 'sinking';
-    const inWaterline = isFloating || isSinking;
+    const inWaterline = isSliding || isFloating || isSinking;
     const bob = isFloating ? Math.sin(elapsed * 2.5 + apple.seed) * 1.8 : 0;
-    const sinkY = isSinking ? (apple.sinkDepth || 0) : 0;
+    const sinkY = inWaterline ? (apple.sinkDepth || 0) : 0;
     const { x, y, r = 10, rotten = false, rot = 0, tint = 0 } = apple;
 
     ctx.save();
@@ -1624,6 +2369,73 @@ export function drawApple(ctx, apple, elapsed) {
         ctx.strokeStyle = '#ffffff';
         ctx.lineWidth = 1.3;
         sketchLine(ctx, -2, -4, 1, 4, apple.seed + 3, 0.15);
+    } else if (rewardKind === 'snowflake') {
+        ctx.save();
+        // Crisp 6-pointed sky-blue & frost-white alpine snowflake crystal
+        for (let i = 0; i < 6; i++) {
+            ctx.save();
+            ctx.rotate((i * Math.PI) / 3);
+            ctx.strokeStyle = '#0284c7';
+            ctx.lineWidth = 2.1;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(0, -r * 0.96);
+            ctx.moveTo(0, -r * 0.52);
+            ctx.lineTo(-r * 0.28, -r * 0.78);
+            ctx.moveTo(0, -r * 0.52);
+            ctx.lineTo(r * 0.28, -r * 0.78);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#e0f2fe';
+            ctx.lineWidth = 1.05;
+            ctx.stroke();
+            ctx.restore();
+        }
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#0284c7';
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.arc(0, 0, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+    } else if (rewardKind === 'mitten') {
+        const mitFill = tint > 0.5 ? '#f43f5e' : '#0ea5e9';
+        const mitHatch = tint > 0.5 ? '#e11d48' : '#0284c7';
+        ctx.save();
+        // Cozy winter mitten body + thumb bump
+        ctx.fillStyle = mitFill;
+        ctx.strokeStyle = PENCIL;
+        ctx.lineWidth = 1.35;
+        ctx.beginPath();
+        ctx.roundRect(-5.2, -r * 0.95, 10.4, r * 1.45, 5.2);
+        ctx.fill();
+        ctx.stroke();
+        sketchEllipse(ctx, -6.2, -1.2, 3.0, 2.4, apple.seed + 2, mitHatch, PENCIL, 1.15);
+        // Fluffy white ribbed cuff at wrist
+        sketchRoundedRect(ctx, -6.0, r * 0.35, 12.0, 4.4, 2.0, apple.seed + 4, '#ffffff', PENCIL, 1.2);
+        ctx.restore();
+    } else if (rewardKind === 'beanie') {
+        const hatFill = tint > 0.5 ? '#8b5cf6' : '#f97316';
+        const hatStripe = tint > 0.5 ? '#ddd6fe' : '#fef3c7';
+        ctx.save();
+        // Fluffy pom-pom on top
+        sketchEllipse(ctx, 0, -r * 0.85, 3.2, 3.2, apple.seed + 1, '#ffffff', PENCIL, 1.15);
+        // Cozy domed knit beanie
+        ctx.fillStyle = hatFill;
+        ctx.strokeStyle = PENCIL;
+        ctx.lineWidth = 1.35;
+        ctx.beginPath();
+        ctx.arc(0, 2.5, 8.8, Math.PI, 0, false);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = hatStripe;
+        ctx.fillRect(-7.6, -1.6, 15.2, 2.2);
+        // Folded white ribbed brim
+        sketchRoundedRect(ctx, -9.8, 1.5, 19.6, 4.5, 2.0, apple.seed + 3, '#ffffff', PENCIL, 1.25);
+        ctx.restore();
     } else if (rewardKind === 'teddyBear') {
         sketchEllipse(ctx, -5, -7, 2.8, 2.8, apple.seed + 1, '#d97706', PENCIL, 1.1);
         sketchEllipse(ctx, 5, -7, 2.8, 2.8, apple.seed + 2, '#d97706', PENCIL, 1.1);
@@ -1890,11 +2702,12 @@ export function drawApple(ctx, apple, elapsed) {
 
 export function drawBoxPiece(ctx, piece, elapsed) {
     if (!piece) return;
+    const isSliding = piece.pondPhase === 'sliding';
     const isFloating = piece.pondPhase === 'floating';
     const isSinking = piece.pondPhase === 'sinking';
-    const inWaterline = isFloating || isSinking;
+    const inWaterline = isSliding || isFloating || isSinking;
     const bob = isFloating ? Math.sin(elapsed * 2.4 + piece.seed) * 1.6 : 0;
-    const sinkY = isSinking ? (piece.sinkDepth || 0) : 0;
+    const sinkY = inWaterline ? (piece.sinkDepth || 0) : 0;
     const { x, y, shape = 'plank', rot = 0, seed = 100 } = piece;
 
     ctx.save();
@@ -2362,6 +3175,74 @@ export function drawSpirit(ctx, spirit, elapsed) {
     ctx.arc(3.6, -7.0, 0.6, 0, Math.PI * 2);
     ctx.arc(8.6, -7.0, 0.6, 0, Math.PI * 2);
     ctx.fill();
+
+    ctx.restore();
+}
+
+export function drawYeti(ctx, yeti, elapsed) {
+    if (!yeti) return;
+    const facing = yeti.dir < 0 ? -1 : 1;
+    const isRunning = yeti.phase === 'running';
+    const hop = isRunning ? Math.abs(Math.sin(yeti.runCycle || 0)) * 3.8 : 0;
+    const stride = isRunning ? Math.sin(yeti.runCycle || 0) * 6.0 : 2.2;
+
+    ctx.save();
+    ctx.globalAlpha = typeof yeti.alpha === 'number' ? yeti.alpha : 1;
+    ctx.translate(yeti.x, yeti.y - hop);
+    ctx.scale(facing, 1);
+
+    // Big stompy furry legs & snow feet
+    sketchEllipse(ctx, -3.5 - stride * 0.75, -3.0, 4.2, 3.0, yeti.seed + 1, '#e2e8f0', PENCIL, 1.25);
+    sketchEllipse(ctx, 4.0 + stride * 0.75, -3.0, 4.2, 3.0, yeti.seed + 2, '#f8fafc', PENCIL, 1.25);
+
+    // Swinging furry back arm
+    ctx.strokeStyle = PENCIL;
+    ctx.lineWidth = 3.2;
+    ctx.lineCap = 'round';
+    sketchLine(ctx, -6, -15, -11 - stride * 0.6, -9, yeti.seed + 3, 0.2);
+
+    // Plump fluffy white/ice-blue Yeti body
+    sketchEllipse(ctx, 0, -14.5, 10.2, 10.5, yeti.seed + 5, '#f8fafc', PENCIL, 1.5, 0.25, '#dbeafe');
+
+    // Swinging furry front arm + ice-blue claws
+    sketchLine(ctx, 6, -15, 11 + stride * 0.6, -9, yeti.seed + 6, 0.2);
+    ctx.fillStyle = '#93c5fd';
+    ctx.beginPath();
+    ctx.arc(11.6 + stride * 0.6, -8.5, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Fluffy shaggy head
+    const hy = -26.5;
+    sketchEllipse(ctx, 0.5, hy, 8.8, 7.6, yeti.seed + 8, '#ffffff', PENCIL, 1.45, 0.2, '#e0f2fe');
+
+    // Cute icy-grey curved Yeti horns
+    sketchPolygon(ctx, [[-5.5, hy - 5.5], [-8.5, hy - 11], [-3.0, hy - 7.0]], yeti.seed + 10, '#cbd5e1', PENCIL, 1.2);
+    sketchPolygon(ctx, [[5.5, hy - 5.5], [9.2, hy - 11], [3.5, hy - 7.0]], yeti.seed + 11, '#cbd5e1', PENCIL, 1.2);
+
+    // Pale ice-blue Yeti face oval
+    sketchEllipse(ctx, 2.2, hy + 0.5, 6.2, 4.8, yeti.seed + 12, '#bfdbfe', PENCIL_LIGHT, 1.0);
+
+    // Dark eyes with white catchlights
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.arc(0.5, hy - 0.5, 1.45, 0, Math.PI * 2);
+    ctx.arc(4.8, hy - 0.5, 1.45, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(0.8, hy - 1.0, 0.5, 0, Math.PI * 2);
+    ctx.arc(5.1, hy - 1.0, 0.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Cheeky toothed grin
+    ctx.strokeStyle = '#1e3a8a';
+    ctx.lineWidth = 1.15;
+    ctx.beginPath();
+    ctx.arc(2.6, hy + 1.8, 2.6, 0.1 * Math.PI, 0.9 * Math.PI);
+    ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(1.5, hy + 3.2, 1.2, 1.3);
+    ctx.fillRect(3.2, hy + 3.2, 1.2, 1.3);
 
     ctx.restore();
 }

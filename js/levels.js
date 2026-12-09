@@ -19,7 +19,7 @@ export const LEVELS = [
     {
         id: 'hardMult',
         title: 'Δύσκολοι πολλαπλασιασμοί',
-        subtitle: 'Μονοψήφιος × διψήφιος ή εύκολος τριψήφιος',
+        subtitle: 'Μονοψήφιος × διψήφιος αριθμός',
         available: true,
     },
 ];
@@ -174,26 +174,14 @@ function generateTimesTablesQuestion(previousPrompt = '') {
 function generateHardMultQuestion(previousPrompt = '') {
     let chosen = null;
     for (let attempt = 0; attempt < 12; attempt++) {
-        const isEasyThreeDigit = Math.random() < 0.22;
-        let a;
-        let b;
-        if (isEasyThreeDigit) {
-            a = 2 + Math.floor(Math.random() * 5); // 2..6
-            const hundreds = 1 + Math.floor(Math.random() * 9); // 1..9
-            const tensPool = [0, 0, 0, 1, 2, 3, 4, 5];
-            const tens = tensPool[Math.floor(Math.random() * tensPool.length)];
-            b = hundreds * 100 + tens * 10; // Clean numbers like 300, 420, 250
-        } else {
-            a = 2 + Math.floor(Math.random() * 8); // 2..9
-            b = 11 + Math.floor(Math.random() * 89); // 11..99
-        }
+        const a = 2 + Math.floor(Math.random() * 8); // 2..9 (1-digit)
+        const b = 11 + Math.floor(Math.random() * 89); // 11..99 (2-digit)
         const answer = a * b;
         const prompt = `${a} × ${b} = ___`;
         chosen = {
             a,
             b,
             answer,
-            isEasyThreeDigit,
             prompt,
             before: `${a} × ${b} = `,
             after: '',
@@ -204,35 +192,22 @@ function generateHardMultQuestion(previousPrompt = '') {
         }
     }
 
-    const { a, b, answer, isEasyThreeDigit } = chosen;
+    const { a, b, answer } = chosen;
     const distractorSet = new Set();
-    const candidates = isEasyThreeDigit
-        ? [
-            answer + 100,
-            answer - 100,
-            answer + 20,
-            answer - 20,
-            answer + 10,
-            answer - 10,
-            (a + 1) * b,
-            (a - 1) * b,
-            answer + 50,
-            answer - 50,
-        ]
-        : [
-            answer + 10,
-            answer - 10,
-            answer + 20,
-            answer - 20,
-            (a + 1) * b,
-            (a - 1) * b,
-            a * (b + 1),
-            a * (b - 1),
-            answer + 2,
-            answer - 2,
-            answer + 5,
-            answer - 5,
-        ];
+    const candidates = [
+        answer + 10,
+        answer - 10,
+        answer + 20,
+        answer - 20,
+        (a + 1) * b,
+        (a - 1) * b,
+        a * (b + 1),
+        a * (b - 1),
+        answer + 2,
+        answer - 2,
+        answer + 5,
+        answer - 5,
+    ];
 
     shuffleInPlace(candidates);
     for (const val of candidates) {
@@ -240,11 +215,11 @@ function generateHardMultQuestion(previousPrompt = '') {
             distractorSet.add(val);
         }
     }
-    let step = isEasyThreeDigit ? 10 : 3;
+    let step = 3;
     while (distractorSet.size < 4) {
         distractorSet.add(answer + step);
         if (answer - step > 0) distractorSet.add(answer - step);
-        step += isEasyThreeDigit ? 10 : 3;
+        step += 3;
     }
 
     const boxCount = Math.random() < 0.72 ? 3 : 2;

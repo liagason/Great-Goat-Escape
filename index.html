@@ -29,13 +29,6 @@
             </div>
 
             <div class="hud-actions">
-                <button id="hud-rotate-btn" type="button" class="hud-btn hud-icon-btn hud-mobile-only" data-rotate-screen aria-label="Περιστροφή οθόνης" title="Περιστροφή οθόνης">
-                    <svg viewBox="0 0 24 24" class="hud-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
-                        <path d="M3 3v5h5"></path>
-                        <rect x="8" y="9" width="8" height="12" rx="1.5"></rect>
-                    </svg>
-                </button>
                 <button id="hud-help-btn" type="button" class="hud-btn hud-icon-btn" aria-label="Βοήθεια" title="Βοήθεια">
                     <svg viewBox="0 0 24 24" class="hud-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <circle cx="12" cy="12" r="10"></circle>
@@ -75,8 +68,6 @@
 
         <!-- Center Countdown -->
         <div id="countdown-display" class="countdown-display" hidden aria-live="assertive">3</div>
-        <div id="rotate-toast" class="rotate-toast" popover="manual" hidden role="status" aria-live="polite"></div>
-        <div id="rotate-toast" class="rotate-toast" hidden role="status" aria-live="polite"></div>
 
         <!-- Touch / Small Screen Controls -->
         <div id="touch-controls" class="touch-controls" aria-label="Χειρισμός αφής">
@@ -125,11 +116,11 @@
             </div>
 
             <div class="character-grid">
-                <button type="button" class="character-card" data-select-character="helena" autofocus>
-                    <canvas data-portrait="helena" class="portrait-canvas" width="88" height="94" aria-hidden="true"></canvas>
+                <button type="button" class="character-card" data-select-character="alex" autofocus>
+                    <canvas data-portrait="alex" class="portrait-canvas" width="88" height="94" aria-hidden="true"></canvas>
                     <div class="character-info">
-                        <span class="character-name">Helena</span>
-                        <span class="character-desc">8 ετών • Της αρέσει ο χορός, η γυμναστική &amp; τα μαθηματικά</span>
+                        <span class="character-name">Alex</span>
+                        <span class="character-desc">8 ετών • Του αρέσουν τα αθλήματα, οι εξερευνήσεις &amp; τα παζλ</span>
                     </div>
                 </button>
 
@@ -141,11 +132,123 @@
                     </div>
                 </button>
 
+                <button type="button" class="character-card" data-select-character="chris">
+                    <canvas data-portrait="chris" class="portrait-canvas" width="88" height="94" aria-hidden="true"></canvas>
+                    <div class="character-info">
+                        <span class="character-name">Chris</span>
+                        <span class="character-desc">8 ετών • Του αρέσει η θάλασσα, το τρέξιμο &amp; οι γρίφοι</span>
+                    </div>
+                </button>
+
+                <button type="button" class="character-card" data-select-character="christina">
+                    <canvas data-portrait="christina" class="portrait-canvas" width="88" height="94" aria-hidden="true"></canvas>
+                    <div class="character-info">
+                        <span class="character-name">Christina</span>
+                        <span class="character-desc">8 ετών • Της αρέσει η θάλασσα, το κολύμπι &amp; η μουσική</span>
+                    </div>
+                </button>
+
+                <button type="button" class="character-card" data-select-character="constance">
+                    <canvas data-portrait="constance" class="portrait-canvas" width="88" height="94" aria-hidden="true"></canvas>
+                    <div class="character-info">
+                        <span class="character-name">Constance</span>
+                        <span class="character-desc">8 ετών • Της αρέσει το ποδόσφαιρο, ο αθλητισμός &amp; τα παιχνίδια</span>
+                    </div>
+                </button>
+
+                <button type="button" class="character-card" data-select-character="constantine">
+                    <canvas data-portrait="constantine" class="portrait-canvas" width="88" height="94" aria-hidden="true"></canvas>
+                    <div class="character-info">
+                        <span class="character-name">Constantine</span>
+                        <span class="character-desc">8 ετών • Του αρέσει να συλλέγει κάρτες &amp; οι πολεμικές τέχνες</span>
+                    </div>
+                </button>
+
+                <button type="button" class="character-card" data-select-character="dennis">
+                    <canvas data-portrait="dennis" class="portrait-canvas" width="88" height="94" aria-hidden="true"></canvas>
+                    <div class="character-info">
+                        <span class="character-name">Dennis</span>
+                        <span class="character-desc">8 ετών • Του αρέσει η ιστορία, τα μαθηματικά &amp; οι εξερευνήσεις</span>
+                    </div>
+                </button>
+
+                <button type="button" class="character-card" data-select-character="emily">
+                    <canvas data-portrait="emily" class="portrait-canvas" width="88" height="94" aria-hidden="true"></canvas>
+                    <div class="character-info">
+                        <span class="character-name">Emily</span>
+                        <span class="character-desc">8 ετών • Της αρέσει το θέατρο, οι επιστήμες &amp; τα παζλ</span>
+                    </div>
+                </button>
+
+                <button type="button" class="character-card" data-select-character="evan">
+                    <canvas data-portrait="evan" class="portrait-canvas" width="88" height="94" aria-hidden="true"></canvas>
+                    <div class="character-info">
+                        <span class="character-name">Evan</span>
+                        <span class="character-desc">8 ετών • Του αρέσουν οι βόλτες στο πάρκο, τα αθλήματα &amp; τα παζλ</span>
+                    </div>
+                </button>
+
+                <button type="button" class="character-card" data-select-character="helena">
+                    <canvas data-portrait="helena" class="portrait-canvas" width="88" height="94" aria-hidden="true"></canvas>
+                    <div class="character-info">
+                        <span class="character-name">Helena</span>
+                        <span class="character-desc">8 ετών • Της αρέσει ο χορός, η γυμναστική &amp; τα μαθηματικά</span>
+                    </div>
+                </button>
+
+                <button type="button" class="character-card" data-select-character="ian">
+                    <canvas data-portrait="ian" class="portrait-canvas" width="88" height="94" aria-hidden="true"></canvas>
+                    <div class="character-info">
+                        <span class="character-name">Ian</span>
+                        <span class="character-desc">8 ετών • Του αρέσει η θάλασσα, το κολύμπι &amp; τα μαθηματικά</span>
+                    </div>
+                </button>
+
+                <button type="button" class="character-card" data-select-character="irene">
+                    <canvas data-portrait="irene" class="portrait-canvas" width="88" height="94" aria-hidden="true"></canvas>
+                    <div class="character-info">
+                        <span class="character-name">Irene</span>
+                        <span class="character-desc">8 ετών • Της αρέσουν τα βιβλία, η φύση &amp; τα μαθηματικά</span>
+                    </div>
+                </button>
+
+                <button type="button" class="character-card" data-select-character="jim">
+                    <canvas data-portrait="jim" class="portrait-canvas" width="88" height="94" aria-hidden="true"></canvas>
+                    <div class="character-info">
+                        <span class="character-name">Jim</span>
+                        <span class="character-desc">8 ετών • Του αρέσουν οι πλανήτες, το διάστημα &amp; τα μαθηματικά</span>
+                    </div>
+                </button>
+
                 <button type="button" class="character-card" data-select-character="john">
                     <canvas data-portrait="john" class="portrait-canvas" width="88" height="94" aria-hidden="true"></canvas>
                     <div class="character-info">
                         <span class="character-name">John</span>
                         <span class="character-desc">8 ετών • Του αρέσει το ποδόσφαιρο, η θάλασσα &amp; τα μαθηματικά</span>
+                    </div>
+                </button>
+
+                <button type="button" class="character-card" data-select-character="johnny">
+                    <canvas data-portrait="johnny" class="portrait-canvas" width="88" height="94" aria-hidden="true"></canvas>
+                    <div class="character-info">
+                        <span class="character-name">Johnny</span>
+                        <span class="character-desc">8 ετών • Του αρέσει το παιχνίδι, οι γρίφοι &amp; το ποδόσφαιρο</span>
+                    </div>
+                </button>
+
+                <button type="button" class="character-card" data-select-character="maggie">
+                    <canvas data-portrait="maggie" class="portrait-canvas" width="88" height="94" aria-hidden="true"></canvas>
+                    <div class="character-info">
+                        <span class="character-name">Maggie</span>
+                        <span class="character-desc">8 ετών • Της αρέσει η ζωγραφική, η μουσική &amp; οι βόλτες</span>
+                    </div>
+                </button>
+
+                <button type="button" class="character-card" data-select-character="manuel">
+                    <canvas data-portrait="manuel" class="portrait-canvas" width="88" height="94" aria-hidden="true"></canvas>
+                    <div class="character-info">
+                        <span class="character-name">Manuel</span>
+                        <span class="character-desc">9 ετών • Του αρέσει το ηλεκτρικό πατίνι, οι βόλτες &amp; τα μαθηματικά</span>
                     </div>
                 </button>
 
@@ -157,6 +260,30 @@
                     </div>
                 </button>
 
+                <button type="button" class="character-card" data-select-character="mrsNicole">
+                    <canvas data-portrait="mrsNicole" class="portrait-canvas" width="88" height="94" aria-hidden="true"></canvas>
+                    <div class="character-info">
+                        <span class="character-name">Mrs. Nicole</span>
+                        <span class="character-desc">Δασκάλα • Της αρέσει η διδασκαλία, τα βιβλία &amp; τα μαθηματικά</span>
+                    </div>
+                </button>
+
+                <button type="button" class="character-card" data-select-character="penny">
+                    <canvas data-portrait="penny" class="portrait-canvas" width="88" height="94" aria-hidden="true"></canvas>
+                    <div class="character-info">
+                        <span class="character-name">Penny</span>
+                        <span class="character-desc">8 ετών • Της αρέσει το παιχνίδι, ο χορός, η μουσική &amp; τα παγωτά</span>
+                    </div>
+                </button>
+
+                <button type="button" class="character-card" data-select-character="perry">
+                    <canvas data-portrait="perry" class="portrait-canvas" width="88" height="94" aria-hidden="true"></canvas>
+                    <div class="character-info">
+                        <span class="character-name">Perry</span>
+                        <span class="character-desc">8 ετών • Του αρέσει η φύση, τα σπορ &amp; τα μαθηματικά</span>
+                    </div>
+                </button>
+
                 <button type="button" class="character-card" data-select-character="sandy">
                     <canvas data-portrait="sandy" class="portrait-canvas" width="88" height="94" aria-hidden="true"></canvas>
                     <div class="character-info">
@@ -165,11 +292,19 @@
                     </div>
                 </button>
 
-                <button type="button" class="character-card" data-select-character="emily">
-                    <canvas data-portrait="emily" class="portrait-canvas" width="88" height="94" aria-hidden="true"></canvas>
+                <button type="button" class="character-card" data-select-character="sera">
+                    <canvas data-portrait="sera" class="portrait-canvas" width="88" height="94" aria-hidden="true"></canvas>
                     <div class="character-info">
-                        <span class="character-name">Emily</span>
-                        <span class="character-desc">8 ετών • Της αρέσει το θέατρο, οι επιστήμες &amp; τα παζλ</span>
+                        <span class="character-name">Sera</span>
+                        <span class="character-desc">8 ετών • Της αρέσουν τα βιβλία, οι ιστορίες &amp; η ανάγνωση</span>
+                    </div>
+                </button>
+
+                <button type="button" class="character-card" data-select-character="stanley">
+                    <canvas data-portrait="stanley" class="portrait-canvas" width="88" height="94" aria-hidden="true"></canvas>
+                    <div class="character-info">
+                        <span class="character-name">Stanley</span>
+                        <span class="character-desc">8 ετών • Του αρέσουν τα μαθηματικά, οι γρίφοι &amp; η επιστήμη</span>
                     </div>
                 </button>
             </div>
@@ -268,7 +403,8 @@
     </dialog>
 
     <!-- Modal 4: Help -->
-    <dialog id="help-dialog" class="game-dialog" closedby="any" aria-labelledby="help-dialog-title">
+    <dialog id="help-dialog" class="game-dialog has-brand-pill" closedby="any" aria-labelledby="help-dialog-title">
+        <span class="dialog-brand-pill">Great Goat Escape <span class="dialog-version">(v1.0)</span></span>
         <div class="dialog-inner">
             <div class="dialog-header">
                 <div>
@@ -303,13 +439,31 @@
                     <div class="help-control-keys">
                         <kbd>X</kbd>
                     </div>
-                    <span class="help-control-desc">Το άσπρο κουνελάκι βγαίνει από τη σχολική τσάντα και παίζεις με αυτό. Πάτα ξανά X για να επιστρέψει.</span>
+                    <span class="help-control-desc">Το άσπρο κουνελάκι έρχεται από αριστερά και παίζεις με αυτό. Πάτα ξανά X για να φύγει.</span>
                 </div>
                 <div id="help-sandy-extra" class="help-control-row help-control-special" hidden>
                     <div class="help-control-keys">
                         <kbd>X</kbd>
                     </div>
                     <span class="help-control-desc">Χορευτικό άλμα: Η Sandy πηδάει πιο ψηλά χορεύοντας στον αέρα και σπάει κουτιά χωρίς να χτυπάει!</span>
+                </div>
+                <div id="help-manuel-extra" class="help-control-row help-control-special" hidden>
+                    <div class="help-control-keys">
+                        <kbd>X</kbd>
+                    </div>
+                    <span class="help-control-desc">Ηλεκτρικό πατίνι: Ο Manuel κατεβάζει το ηλεκτρικό πατίνι από την πλάτη του και κινείται πιο γρήγορα! Πάτα ξανά X για να το ξαναβάλει στην πλάτη.</span>
+                </div>
+                <div id="help-mrs-nicole-extra" class="help-control-row help-control-special" hidden>
+                    <div class="help-control-keys">
+                        <kbd>X</kbd>
+                    </div>
+                    <span class="help-control-desc">Αριθμομηχανή κινητού: Η Mrs. Nicole βγάζει το κινητό της και μετά από 1 δευτερόλεπτο φωτίζει το σωστό κουτί (αν έχει προσγειωθεί) για τους μισούς πόντους.</span>
+                </div>
+                <div id="help-sera-extra" class="help-control-row help-control-special" hidden>
+                    <div class="help-control-keys">
+                        <kbd>X</kbd>
+                    </div>
+                    <span class="help-control-desc">Εξοπλισμός σκι: Η Sera πηγαίνει αριστερά, φοράει τα σκι της και γλιστράει γρήγορα στο χιόνι! Πάτα ξανά X για να τα βγάλει.</span>
                 </div>
             </div>
 
@@ -321,23 +475,28 @@
     </dialog>
 
     <!-- Modal 5: Confirm Return Home -->
-    <dialog id="confirm-home-dialog" class="game-dialog game-dialog-sm" closedby="any" aria-labelledby="confirm-home-title">
-        <div class="dialog-inner">
-            <div class="dialog-header">
-                <div>
-                    <h1 id="confirm-home-title" class="dialog-title">Επιστροφή στην αρχική;</h1>
-                    <p class="dialog-subtitle">Αν φύγεις τώρα από το παιχνίδι, θα χάσεις την πρόοδό σου στον τρέχοντα γύρο.</p>
-                </div>
+    <dialog id="confirm-home-dialog" class="game-dialog game-dialog-sm has-brand-pill" closedby="any" aria-labelledby="confirm-home-title">
+        <span class="dialog-brand-pill">Great Goat Escape <span class="dialog-version">(v1.0)</span></span>
+        <div class="dialog-inner confirm-home-inner">
+            <div class="confirm-home-icon-wrap" aria-hidden="true">
+                <svg viewBox="0 0 24 24" class="confirm-home-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                    <polyline points="16 17 21 12 16 7"></polyline>
+                    <line x1="21" y1="12" x2="9" y2="12"></line>
+                </svg>
             </div>
-            <div class="dialog-footer">
-                <button id="confirm-home-cancel-btn" type="button" class="btn btn-outline" autofocus>Ακύρωση</button>
-                <button id="confirm-home-continue-btn" type="button" class="btn btn-primary">Συνέχεια</button>
+            <h1 id="confirm-home-title" class="dialog-title">Έξοδος από το παιχνίδι;</h1>
+            <p class="confirm-home-notice">Αν βγεις τώρα στην αρχική οθόνη, θα χάσεις τους πόντους και την πρόοδό σου σε αυτόν τον γύρο.</p>
+            <div class="confirm-home-actions">
+                <button id="confirm-home-cancel-btn" type="button" class="btn btn-primary" autofocus>Συνέχεια παιχνιδιού</button>
+                <button id="confirm-home-continue-btn" type="button" class="btn btn-outline">Έξοδος</button>
             </div>
         </div>
     </dialog>
 
     <!-- Modal 6: Game Over -->
-    <dialog id="gameover-dialog" class="game-dialog" closedby="none" aria-labelledby="gameover-title">
+    <dialog id="gameover-dialog" class="game-dialog has-brand-pill" closedby="none" aria-labelledby="gameover-title">
+        <span class="dialog-brand-pill">Great Goat Escape <span class="dialog-version">(v1.0)</span></span>
         <div class="dialog-inner gameover-inner">
             <canvas id="gameover-portrait" class="portrait-canvas gameover-portrait" width="110" height="116" aria-hidden="true"></canvas>
             <h1 id="gameover-title" class="dialog-title">Τέλος χρόνου!</h1>

@@ -1,4 +1,4 @@
-import { PENCIL, PENCIL_LIGHT, pencilHatchClip, sketchEllipse, sketchLine, sketchPolygon } from './sketch.js';
+import { PENCIL, PENCIL_LIGHT, pencilHatchClip, sketchEllipse, sketchLine, sketchPolygon, sketchRoundedRect } from './sketch.js';
 
 export const CHARACTERS = {
     helena: {
@@ -72,6 +72,511 @@ export const CHARACTERS = {
         slimScale: 0.99,
         speed: 248,
         jumpVel: -512,
+    },
+    penny: {
+        id: 'penny',
+        name: 'Penny',
+        greekName: 'Πένυ',
+        gender: 'girl',
+        scene: 'townSquare',
+        tagline: '8 ετών • Της αρέσει το παιχνίδι, ο χορός, η μουσική & τα παγωτά',
+        heightScale: 0.99,
+        slimScale: 0.98,
+        speed: 252,
+        jumpVel: -514,
+        style: {
+            skinFill: '#fde8d4',
+            skinHatch: '#f3d2b6',
+            iris: '#65a30d',
+            joyful: true,
+            hairStyle: 'longWavy',
+            hairFill: '#d9b15f',
+            hairHatch: '#aa8032',
+            hairClip: '#fb7185',
+            topFill: '#fb7185',
+            topHatch: '#e11d48',
+            collar: '#ffffff',
+            legFill: '#0f766e',
+            legHatch: '#115e59',
+            shoeFill: '#fda4af',
+            shoeAccent: '#e11d48',
+        },
+    },
+    jim: {
+        id: 'jim',
+        name: 'Jim',
+        greekName: 'Τζιμ',
+        gender: 'boy',
+        scene: 'beach',
+        tagline: '8 ετών • Του αρέσουν οι πλανήτες, το διάστημα & τα μαθηματικά',
+        heightScale: 1.03,
+        slimScale: 0.97,
+        speed: 254,
+        jumpVel: -516,
+        style: {
+            skinFill: '#fff4ea',
+            skinHatch: '#f5dcc8',
+            iris: '#0284c7',
+            hairStyle: 'boySwept',
+            hairFill: '#facc15',
+            hairHatch: '#ca8a04',
+            topFill: '#1e3a8a',
+            topHatch: '#172554',
+            stripeFill: '#fde047',
+            planetEmblem: true,
+            legFill: '#38bdf8',
+            legHatch: '#0284c7',
+            shorts: true,
+            shoeFill: '#1d4ed8',
+            shoeAccent: '#fde047',
+        },
+    },
+    dennis: {
+        id: 'dennis',
+        name: 'Dennis',
+        greekName: 'Ντένις',
+        gender: 'boy',
+        scene: 'schoolyard',
+        tagline: '8 ετών • Του αρέσει η ιστορία, τα μαθηματικά & οι εξερευνήσεις',
+        heightScale: 1.04,
+        slimScale: 0.97,
+        speed: 254,
+        jumpVel: -516,
+        style: {
+            skinFill: '#fde8d4',
+            skinHatch: '#f3d2b6',
+            iris: '#292524',
+            hairStyle: 'boySpiky',
+            hairFill: '#292524',
+            hairHatch: '#0c0a09',
+            topFill: '#15803d',
+            topHatch: '#166534',
+            stripeFill: '#fef3c7',
+            legFill: '#334155',
+            legHatch: '#1e293b',
+            shoeFill: '#22c55e',
+            shoeAccent: '#14532d',
+        },
+    },
+    evan: {
+        id: 'evan',
+        name: 'Evan',
+        greekName: 'Έβαν',
+        gender: 'boy',
+        scene: 'park',
+        tagline: '8 ετών • Του αρέσουν οι βόλτες στο πάρκο, τα αθλήματα & τα παζλ',
+        heightScale: 1.0,
+        slimScale: 0.99,
+        speed: 252,
+        jumpVel: -514,
+        style: {
+            skinFill: '#fde8d4',
+            skinHatch: '#f3d2b6',
+            iris: '#5c3a21',
+            hairStyle: 'boySwept',
+            hairFill: '#6b4226',
+            hairHatch: '#4a2c16',
+            topFill: '#f59e0b',
+            topHatch: '#d97706',
+            stripeFill: '#ffffff',
+            legFill: '#2563eb',
+            legHatch: '#1d4ed8',
+            shoeFill: '#fbbf24',
+            shoeAccent: '#b45309',
+        },
+    },
+    stanley: {
+        id: 'stanley',
+        name: 'Stanley',
+        greekName: 'Στάνλεϊ',
+        gender: 'boy',
+        scene: 'schoolyard',
+        tagline: '8 ετών • Του αρέσουν τα μαθηματικά, οι γρίφοι & η επιστήμη',
+        heightScale: 1.01,
+        slimScale: 0.96,
+        speed: 250,
+        jumpVel: -514,
+        style: {
+            skinFill: '#fde8d4',
+            skinHatch: '#f3d2b6',
+            iris: '#3f2718',
+            hasGlasses: true,
+            hairStyle: 'boySwept',
+            hairFill: '#7c4a24',
+            hairHatch: '#553115',
+            topFill: '#4f46e5',
+            topHatch: '#3730a3',
+            stripeFill: '#e0e7ff',
+            legFill: '#475569',
+            legHatch: '#334155',
+            shoeFill: '#6366f1',
+            shoeAccent: '#312e81',
+        },
+    },
+    constance: {
+        id: 'constance',
+        name: 'Constance',
+        greekName: 'Κόνστανς',
+        gender: 'girl',
+        scene: 'park',
+        tagline: '8 ετών • Της αρέσει το ποδόσφαιρο, ο αθλητισμός & τα παιχνίδια',
+        heightScale: 1.02,
+        slimScale: 0.96,
+        speed: 258,
+        jumpVel: -518,
+        style: {
+            skinFill: '#fde8d4',
+            skinHatch: '#f3d2b6',
+            iris: '#0369a1',
+            hairStyle: 'curly',
+            hairFill: '#f6c945',
+            hairHatch: '#ca8a04',
+            topFill: '#10b981',
+            topHatch: '#059669',
+            stripeFill: '#ffffff',
+            legFill: '#1e293b',
+            legHatch: '#0f172a',
+            shoeFill: '#34d399',
+            shoeAccent: '#065f46',
+        },
+    },
+    sera: {
+        id: 'sera',
+        name: 'Sera',
+        greekName: 'Σέρα',
+        gender: 'girl',
+        scene: 'skiResort',
+        tagline: '8 ετών • Της αρέσουν τα βιβλία, οι ιστορίες & η ανάγνωση',
+        heightScale: 0.98,
+        slimScale: 0.98,
+        speed: 250,
+        skiSpeed: 360,
+        jumpVel: -514,
+        style: {
+            skinFill: '#fde8d4',
+            skinHatch: '#f3d2b6',
+            iris: '#451a03',
+            hairStyle: 'longSleek',
+            hairFill: '#6d4329',
+            hairHatch: '#4a2b18',
+            headband: '#fda4af',
+            snowJacket: true,
+            topFill: '#f472b6',
+            topHatch: '#db2777',
+            jacketFur: '#fdf2f8',
+            jacketZip: '#be185d',
+            legFill: '#334155',
+            legHatch: '#1e293b',
+            shoeFill: '#f9a8d4',
+            shoeAccent: '#be185d',
+        },
+    },
+    christina: {
+        id: 'christina',
+        name: 'Christina',
+        greekName: 'Χριστίνα',
+        gender: 'girl',
+        scene: 'beach',
+        tagline: '8 ετών • Της αρέσει η θάλασσα, το κολύμπι & η μουσική',
+        heightScale: 1.13,
+        slimScale: 0.85,
+        speed: 256,
+        jumpVel: -520,
+        style: {
+            skinFill: '#fde8d4',
+            skinHatch: '#f3d2b6',
+            iris: '#6b4f2a',
+            hairStyle: 'longSleek',
+            hairFill: '#a67c52',
+            hairHatch: '#825a34',
+            headband: '#67e8f9',
+            topFill: '#06b6d4',
+            topHatch: '#0891b2',
+            collar: '#ffffff',
+            legFill: '#9333ea',
+            legHatch: '#6b21a8',
+            shoeFill: '#67e8f9',
+            shoeAccent: '#0e7490',
+        },
+    },
+    constantine: {
+        id: 'constantine',
+        name: 'Constantine',
+        greekName: 'Κωνσταντίνος',
+        gender: 'boy',
+        scene: 'skiResort',
+        tagline: '8 ετών • Του αρέσει να συλλέγει κάρτες & οι πολεμικές τέχνες',
+        heightScale: 1.03,
+        slimScale: 0.97,
+        speed: 256,
+        jumpVel: -518,
+        style: {
+            skinFill: '#fde8d4',
+            skinHatch: '#f3d2b6',
+            iris: '#3f2718',
+            hairStyle: 'boyCurly',
+            hairFill: '#6b4226',
+            hairHatch: '#4a2c16',
+            snowJacket: true,
+            topFill: '#2563eb',
+            topHatch: '#1d4ed8',
+            jacketFur: '#eff6ff',
+            jacketZip: '#1e3a8a',
+            legFill: '#1e293b',
+            legHatch: '#0f172a',
+            shoeFill: '#ef4444',
+            shoeAccent: '#ffffff',
+        },
+    },
+    perry: {
+        id: 'perry',
+        name: 'Perry',
+        greekName: 'Πέρι',
+        gender: 'boy',
+        scene: 'park',
+        tagline: '8 ετών • Του αρέσει η φύση, τα σπορ & τα μαθηματικά',
+        heightScale: 1.02,
+        slimScale: 0.98,
+        speed: 254,
+        jumpVel: -516,
+        style: {
+            skinFill: '#fde8d4',
+            skinHatch: '#f3d2b6',
+            iris: '#5c3a21',
+            hairStyle: 'boySwept',
+            hairFill: '#784824',
+            hairHatch: '#522e14',
+            topFill: '#0ea5e9',
+            topHatch: '#0284c7',
+            stripeFill: '#e0f2fe',
+            legFill: '#1e3a8a',
+            legHatch: '#172554',
+            shoeFill: '#38bdf8',
+            shoeAccent: '#0369a1',
+        },
+    },
+    chris: {
+        id: 'chris',
+        name: 'Chris',
+        greekName: 'Κρις',
+        gender: 'boy',
+        scene: 'beach',
+        tagline: '8 ετών • Του αρέσει η θάλασσα, το τρέξιμο & οι γρίφοι',
+        heightScale: 1.05,
+        slimScale: 0.97,
+        speed: 256,
+        jumpVel: -518,
+        style: {
+            skinFill: '#f5d6bc',
+            skinHatch: '#e5be9e',
+            iris: '#292524',
+            hairStyle: 'boySpiky',
+            hairFill: '#1c1917',
+            hairHatch: '#09090b',
+            topFill: '#ef4444',
+            topHatch: '#dc2626',
+            stripeFill: '#fef08a',
+            legFill: '#1e293b',
+            legHatch: '#0f172a',
+            shorts: true,
+            shoeFill: '#f97316',
+            shoeAccent: '#9a3412',
+        },
+    },
+    manuel: {
+        id: 'manuel',
+        name: 'Manuel',
+        greekName: 'Μανουέλ',
+        gender: 'boy',
+        scene: 'townSquare',
+        tagline: '9 ετών • Του αρέσει το ηλεκτρικό πατίνι, οι βόλτες & τα μαθηματικά',
+        heightScale: 1.19,
+        slimScale: 0.94,
+        speed: 258,
+        jumpVel: -522,
+        scooterSpeed: 372,
+        style: {
+            skinFill: '#f5d6bc',
+            skinHatch: '#e5be9e',
+            iris: '#1c1917',
+            hairStyle: 'boySwept',
+            hairFill: '#1c1917',
+            hairHatch: '#09090b',
+            topFill: '#2563eb',
+            topHatch: '#1d4ed8',
+            stripeFill: '#a3e635',
+            legFill: '#334155',
+            legHatch: '#1e293b',
+            shoeFill: '#84cc16',
+            shoeAccent: '#365314',
+            hasElectricScooter: true,
+        },
+    },
+    maggie: {
+        id: 'maggie',
+        name: 'Maggie',
+        greekName: 'Μάγκι',
+        gender: 'girl',
+        scene: 'townSquare',
+        tagline: '8 ετών • Της αρέσει η ζωγραφική, η μουσική & οι βόλτες',
+        heightScale: 1.0,
+        slimScale: 0.97,
+        speed: 252,
+        jumpVel: -514,
+        style: {
+            skinFill: '#fde8d4',
+            skinHatch: '#f3d2b6',
+            iris: '#4a2b18',
+            hairStyle: 'longWavy',
+            hairFill: '#4a2e1b',
+            hairHatch: '#2e1a0d',
+            hairClip: '#f59e0b',
+            topFill: '#ec4899',
+            topHatch: '#be185d',
+            collar: '#ffffff',
+            legFill: '#1e3a8a',
+            legHatch: '#172554',
+            shoeFill: '#f472b6',
+            shoeAccent: '#9d174d',
+        },
+    },
+    irene: {
+        id: 'irene',
+        name: 'Irene',
+        greekName: 'Ειρήνη',
+        gender: 'girl',
+        scene: 'park',
+        tagline: '8 ετών • Της αρέσουν τα βιβλία, η φύση & τα μαθηματικά',
+        heightScale: 1.01,
+        slimScale: 0.96,
+        speed: 254,
+        jumpVel: -516,
+        style: {
+            skinFill: '#fde8d4',
+            skinHatch: '#f3d2b6',
+            iris: '#3b2214',
+            hairStyle: 'longSleek',
+            hairFill: '#432818',
+            hairHatch: '#28150b',
+            headband: '#a78bfa',
+            topFill: '#14b8a6',
+            topHatch: '#0f766e',
+            collar: '#ffffff',
+            legFill: '#334155',
+            legHatch: '#1e293b',
+            shoeFill: '#5eead4',
+            shoeAccent: '#0f766e',
+        },
+    },
+    johnny: {
+        id: 'johnny',
+        name: 'Johnny',
+        greekName: 'Τζόνι',
+        gender: 'boy',
+        scene: 'schoolyard',
+        tagline: '8 ετών • Του αρέσει το παιχνίδι, οι γρίφοι & το ποδόσφαιρο',
+        heightScale: 0.90,
+        slimScale: 1.0,
+        speed: 250,
+        jumpVel: -512,
+        style: {
+            skinFill: '#fde8d4',
+            skinHatch: '#f3d2b6',
+            iris: '#5c3a21',
+            hairStyle: 'boySpiky',
+            hairFill: '#784824',
+            hairHatch: '#522e14',
+            topFill: '#f97316',
+            topHatch: '#c2410c',
+            stripeFill: '#fef3c7',
+            legFill: '#1d4ed8',
+            legHatch: '#1e3a8a',
+            shorts: true,
+            shoeFill: '#fb923c',
+            shoeAccent: '#9a3412',
+        },
+    },
+    alex: {
+        id: 'alex',
+        name: 'Alex',
+        greekName: 'Άλεξ',
+        gender: 'boy',
+        scene: 'park',
+        tagline: '8 ετών • Του αρέσουν τα αθλήματα, οι εξερευνήσεις & τα παζλ',
+        heightScale: 1.03,
+        slimScale: 0.97,
+        speed: 256,
+        jumpVel: -518,
+        style: {
+            skinFill: '#fde8d4',
+            skinHatch: '#f3d2b6',
+            iris: '#3f2718',
+            hairStyle: 'boySwept',
+            hairFill: '#4a2e1b',
+            hairHatch: '#2e1a0d',
+            topFill: '#8b5cf6',
+            topHatch: '#6d28d9',
+            stripeFill: '#ede9fe',
+            legFill: '#1e293b',
+            legHatch: '#0f172a',
+            shoeFill: '#a78bfa',
+            shoeAccent: '#4c1d95',
+        },
+    },
+    ian: {
+        id: 'ian',
+        name: 'Ian',
+        greekName: 'Ίαν',
+        gender: 'boy',
+        scene: 'beach',
+        tagline: '8 ετών • Του αρέσει η θάλασσα, το κολύμπι & τα μαθηματικά',
+        heightScale: 1.14,
+        slimScale: 0.93,
+        speed: 258,
+        jumpVel: -520,
+        style: {
+            skinFill: '#fde8d4',
+            skinHatch: '#f3d2b6',
+            iris: '#0284c7',
+            hairStyle: 'boySwept',
+            hairFill: '#b0895a',
+            hairHatch: '#87633b',
+            topFill: '#0284c7',
+            topHatch: '#0369a1',
+            stripeFill: '#e0f2fe',
+            legFill: '#0f766e',
+            legHatch: '#115e59',
+            shorts: true,
+            shoeFill: '#38bdf8',
+            shoeAccent: '#0c4a6e',
+        },
+    },
+    mrsNicole: {
+        id: 'mrsNicole',
+        name: 'Mrs. Nicole',
+        greekName: 'Κυρία Νικόλ',
+        gender: 'girl',
+        scene: 'schoolyard',
+        tagline: 'Δασκάλα • Της αρέσει η διδασκαλία, τα βιβλία & τα μαθηματικά',
+        heightScale: 1.16,
+        slimScale: 0.94,
+        speed: 256,
+        jumpVel: -520,
+        style: {
+            skinFill: '#fde8d4',
+            skinHatch: '#f3d2b6',
+            iris: '#3b2214',
+            hairStyle: 'longSleek',
+            hairFill: '#2c1810',
+            hairHatch: '#170b06',
+            topFill: '#e8d5bc',
+            topHatch: '#d1b796',
+            leatherJacket: true,
+            legFill: '#18181b',
+            legHatch: '#09090b',
+            shoeFill: '#27272a',
+            shoeAccent: '#71717a',
+        },
     },
 };
 
@@ -171,8 +676,10 @@ function drawSchoolBackpack(ctx, packX, packY, bodyFill, hatchFill, accentFill, 
 function drawGirlHeadAndFace(ctx, hy, lookTarget, ch, spec, bodyBob, happyTimer, hurtTimer, seedBase, isKnockedDown = false) {
     const isHelena = spec.id === 'helena';
     const isBoy = spec.gender === 'boy';
+    const skinFill = spec.style?.skinFill || '#fde8d4';
+    const skinHatch = spec.style?.skinHatch || '#f3d2b6';
     // Neck
-    ctx.fillStyle = '#fde8d4';
+    ctx.fillStyle = skinFill;
     ctx.fillRect(-2.7, -51 - bodyBob, 5.4, 5.5);
     ctx.strokeStyle = PENCIL;
     ctx.lineWidth = 1.25;
@@ -180,7 +687,7 @@ function drawGirlHeadAndFace(ctx, hy, lookTarget, ch, spec, bodyBob, happyTimer,
     sketchLine(ctx, 2.5, -50 - bodyBob, 2.5, -46.5 - bodyBob, seedBase + 2, 0.18);
 
     // Friendly 8-year-old face
-    sketchEllipse(ctx, 0.5, hy, 11.4, 10.9, seedBase + 10, '#fde8d4', PENCIL, 1.6, 0.65, '#f3d2b6');
+    sketchEllipse(ctx, 0.5, hy, 11.4, 10.9, seedBase + 10, skinFill, PENCIL, 1.6, 0.65, skinHatch);
 
     // Soft rosy cheeks
     ctx.save();
@@ -222,9 +729,9 @@ function drawGirlHeadAndFace(ctx, hy, lookTarget, ch, spec, bodyBob, happyTimer,
         ctx.lineTo(5.9, hy + 1.1);
         ctx.stroke();
     } else {
-        const irisColor = isHelena ? '#1c1917'
+        const irisColor = spec.style?.iris || (isHelena ? '#1c1917'
             : (spec.id === 'michael' ? '#0369a1'
-                : (spec.id === 'sandy' ? '#15803d' : '#3f2718'));
+                : (spec.id === 'sandy' ? '#15803d' : '#3f2718')));
         for (const ex of eyeXs) {
             ctx.fillStyle = '#ffffff';
             ctx.beginPath();
@@ -247,8 +754,8 @@ function drawGirlHeadAndFace(ctx, hy, lookTarget, ch, spec, bodyBob, happyTimer,
         }
     }
 
-    // John's stylish round eyeglasses
-    if (spec.id === 'john') {
+    // Stylish round eyeglasses (John & Stanley)
+    if (spec.id === 'john' || spec.style?.hasGlasses) {
         const gy = hy - 0.6;
         ctx.save();
         for (const gx of eyeXs) {
@@ -287,7 +794,7 @@ function drawGirlHeadAndFace(ctx, hy, lookTarget, ch, spec, bodyBob, happyTimer,
         ctx.beginPath();
         ctx.arc(0.8, hy + 5.2, 2.7, 1.15 * Math.PI, 1.85 * Math.PI);
         ctx.stroke();
-    } else if (happyTimer > 0) {
+    } else if (happyTimer > 0 || spec.style?.joyful) {
         ctx.fillStyle = '#f4a5b5';
         ctx.beginPath();
         ctx.arc(0.8, hy + 3.2, 3.5, 0.08 * Math.PI, 0.92 * Math.PI);
@@ -425,15 +932,18 @@ function drawArticulatedLeg(ctx, spec, hx, hipY, kneeX, kneeY, footX, footY, sho
     const isBoy = spec.gender === 'boy';
     const legPalette = {
         helena: ['#334155', '#1e293b'],
-        antonella: ['#93c5fd', '#60a5fa'],
+        antonella: ['#5c3a21', '#3f2614'],
         john: ['#2563eb', '#1d4ed8'],
         michael: ['#fb923c', '#ea580c'],
         sandy: ['#6d28d9', '#4c1d95'],
         emily: ['#0d9488', '#0f766e'],
     };
-    const [fill, hatch] = legPalette[spec.id] || legPalette.helena;
-    const shinFill = isBoy ? '#fde8d4' : fill;
-    const shinHatch = isBoy ? '#f3d2b6' : hatch;
+    const [fill, hatch] = spec.style
+        ? [spec.style.legFill, spec.style.legHatch]
+        : (legPalette[spec.id] || legPalette.helena);
+    const isShortsBoy = isBoy && (!spec.style || Boolean(spec.style.shorts));
+    const shinFill = isShortsBoy ? (spec.style?.skinFill || '#fde8d4') : fill;
+    const shinHatch = isShortsBoy ? (spec.style?.skinHatch || '#f3d2b6') : hatch;
     const halfThigh = isBoy ? 3.5 : (isHelena ? 2.6 : 3.0);
     const halfKnee = isBoy ? 3.1 : (isHelena ? 2.2 : 2.7);
     const halfAnkle = isBoy ? 2.3 : (isHelena ? 1.9 : 2.5);
@@ -501,6 +1011,8 @@ function drawArticulatedLeg(ctx, spec, hx, hipY, kneeX, kneeY, footX, footY, sho
         drawBoyShoe(ctx, 0, 0, '#c4b5fd', '#7c3aed', seed + 6);
     } else if (spec.id === 'emily') {
         drawBoyShoe(ctx, 0, 0, '#fde047', '#ca8a04', seed + 6);
+    } else if (spec.style) {
+        drawBoyShoe(ctx, 0, 0, spec.style.shoeFill, spec.style.shoeAccent, seed + 6);
     } else {
         drawCasualSneaker(ctx, 0, 0, seed + 6);
     }
@@ -544,6 +1056,13 @@ export function drawGirlCharacter(ctx, characterId, ch, opts = {}) {
     const happyTimer = ch.happyTimer || 0;
     const hurtTimer = ch.hurtTimer || 0;
     const reachTimer = ch.reachTimer || 0;
+    const skinFill = spec.style?.skinFill || '#fde8d4';
+    const skinHatch = spec.style?.skinHatch || '#f3d2b6';
+    const handSkin = skinFill;
+    const hasScooter = Boolean(spec.style?.hasElectricScooter);
+    const ridingScooter = hasScooter && Boolean(ch.scooterActive) && !kd.active;
+    const isSkiing = spec.id === 'sera' && ch.skiMode === 'skiing' && !kd.active;
+    const usingPhone = spec.id === 'mrsNicole' && (ch.phoneTimer || 0) > 0 && !kd.active;
     const isSandyDancing = spec.id === 'sandy' && Boolean(ch.danceJumpActive) && !kd.active;
     const dancePhase = ch.dancePhase || 0;
     const leapOpen = isSandyDancing ? Math.min(1, dancePhase / 2.2) : 0;
@@ -597,11 +1116,22 @@ export function drawGirlCharacter(ctx, characterId, ch, opts = {}) {
 
     // 1. Hair back layer + Antonella's bouncy dark-brown ponytail
     if (isBoy) {
-        const backHairFill = spec.id === 'michael' ? '#facc15' : '#a17449';
-        const backHairHatch = spec.id === 'michael' ? '#ca8a04' : '#7c532c';
+        const backHairFill = spec.style?.hairFill || (spec.id === 'michael' ? '#facc15' : '#a17449');
+        const backHairHatch = spec.style?.hairHatch || (spec.id === 'michael' ? '#ca8a04' : '#7c532c');
+        const isBoyCurly = spec.style?.hairStyle === 'boyCurly';
         const boyCapBack = () => {
             ctx.beginPath();
-            ctx.arc(-0.5, hy - 2.6, 12.1, 0, Math.PI * 2);
+            if (isBoyCurly) {
+                ctx.arc(-0.5, hy - 3.2, 13.4, Math.PI * 0.95, Math.PI * 2.05);
+                ctx.arc(11.2, hy - 5.5, 4.4, -Math.PI * 0.4, Math.PI * 0.65);
+                ctx.arc(7.5, hy - 12.2, 4.8, -Math.PI * 0.6, Math.PI * 0.4);
+                ctx.arc(0.2, hy - 14.2, 5.2, -Math.PI * 0.85, 0);
+                ctx.arc(-7.5, hy - 12.0, 4.8, Math.PI * 0.7, Math.PI * 1.65);
+                ctx.arc(-11.5, hy - 5.2, 4.4, Math.PI * 0.45, Math.PI * 1.45);
+                ctx.closePath();
+            } else {
+                ctx.arc(-0.5, hy - 2.6, 12.1, 0, Math.PI * 2);
+            }
         };
         ctx.save();
         ctx.save();
@@ -614,6 +1144,57 @@ export function drawGirlCharacter(ctx, characterId, ch, opts = {}) {
         boyCapBack();
         ctx.strokeStyle = PENCIL;
         ctx.lineWidth = 1.45;
+        ctx.stroke();
+        ctx.restore();
+    } else if (spec.style) {
+        const { hairFill, hairHatch, hairStyle } = spec.style;
+        const traceGirlStyledBack = () => {
+            ctx.beginPath();
+            if (hairStyle === 'curly') {
+                // Scalloped blonde curls framing the face & shoulders
+                ctx.moveTo(-12.5, hy - 5);
+                ctx.bezierCurveTo(-18.5, hy - 15, -4, hy - 21.5, 5.5, hy - 18.5);
+                ctx.bezierCurveTo(17.5, hy - 15, 19, hy - 3, 14.5, hy + 5);
+                ctx.quadraticCurveTo(19, hy + 11, 13.5, hy + 16);
+                ctx.quadraticCurveTo(15.5 + hairSway * 0.3, hy + 23, 8.5 + hairSway * 0.35, hy + 22);
+                ctx.quadraticCurveTo(3.5, hy + 24.5, 0, hy + 20.5);
+                ctx.quadraticCurveTo(-5, hy + 24.5, -10.5 - hairSway * 0.35, hy + 22);
+                ctx.quadraticCurveTo(-17.5 - hairSway * 0.3, hy + 21, -15, hy + 14);
+                ctx.quadraticCurveTo(-20, hy + 8, -15.5, hy + 2);
+                ctx.closePath();
+            } else if (hairStyle === 'longWavy') {
+                ctx.moveTo(-12.5, hy - 4);
+                ctx.bezierCurveTo(-18, hy - 14.5, -4, hy - 20.5, 5, hy - 18);
+                ctx.bezierCurveTo(17, hy - 14.5, 17.5, hy + 1, 14, hy + 13);
+                ctx.quadraticCurveTo(16.5 + hairSway * 0.35, hy + 20, 9.5 + hairSway * 0.4, hy + 25.5);
+                ctx.quadraticCurveTo(0, hy + 22.5, -10.5 - hairSway * 0.4, hy + 26.5);
+                ctx.quadraticCurveTo(-17.5 - hairSway * 0.35, hy + 19, -15.5, hy + 11);
+                ctx.quadraticCurveTo(-17.5, hy + 4, -12.5, hy - 4);
+                ctx.closePath();
+            } else {
+                // longSleek (Sera & Christina)
+                ctx.moveTo(-12.5, hy - 3);
+                ctx.bezierCurveTo(-17.5, hy - 14.5, -3.5, hy - 20, 5, hy - 18);
+                ctx.bezierCurveTo(16, hy - 14.5, 16.5, hy + 2, 13.5, hy + 15);
+                ctx.quadraticCurveTo(14.5 + hairSway * 0.4, hy + 24, 9 + hairSway * 0.45, hy + 27);
+                ctx.quadraticCurveTo(0, hy + 24.5, -10.5 - hairSway * 0.45, hy + 27.5);
+                ctx.quadraticCurveTo(-16.5 - hairSway * 0.4, hy + 21, -15.2 - hairSway * 0.25, hy + 10);
+                ctx.quadraticCurveTo(-16, hy + 3, -12.5, hy - 3);
+                ctx.closePath();
+            }
+        };
+        ctx.save();
+        ctx.save();
+        traceGirlStyledBack();
+        ctx.fillStyle = hairFill;
+        ctx.fill();
+        ctx.clip();
+        pencilHatchClip(ctx, -21, hy - 22, 20, hy + 29, hairHatch, 180, 3.6, 0.44);
+        ctx.restore();
+        traceGirlStyledBack();
+        ctx.strokeStyle = PENCIL;
+        ctx.lineWidth = 1.5;
+        ctx.lineJoin = 'round';
         ctx.stroke();
         ctx.restore();
     } else if (isHelena) {
@@ -741,11 +1322,33 @@ export function drawGirlCharacter(ctx, characterId, ch, opts = {}) {
         ctx.restore();
     }
 
-    // 2. School Backpack (worn only by Helena & Antonella)
-    if (isHelena) {
-        drawSchoolBackpack(ctx, -8.5, -35 - bodyBob, '#a5b4fc', '#6366f1', '#e0e7ff', 310, false);
-    } else if (spec.id === 'antonella') {
-        drawSchoolBackpack(ctx, -8.5, -35 - bodyBob, '#fde68a', '#f59e0b', '#fef3c7', 340, Boolean(opts.bagOpen));
+    // 2. Folded electric kick scooter on back when carried (taken off when riding)
+    if (hasScooter && !ridingScooter) {
+        ctx.save();
+        // Diagonal folded deck + stem across back with electric-lime stripe
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 4.0;
+        ctx.lineCap = 'round';
+        sketchLine(ctx, -13, -49, -7.5, -22, 230, 0.15);
+        ctx.strokeStyle = '#a3e635';
+        ctx.lineWidth = 1.45;
+        sketchLine(ctx, -12.6, -46, -8.2, -25, 231, 0.1);
+        // Folded T-bar handlebar peeking above left shoulder
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(-17, -51);
+        ctx.lineTo(-10, -49.5);
+        ctx.stroke();
+        // Compact folded wheels at upper and lower ends
+        for (const [wx, wy] of [[-12, -46], [-8, -23]]) {
+            sketchEllipse(ctx, wx, wy, 3.1, 3.1, 235 + wy, '#0f172a', PENCIL, 1.1, 0.1);
+            ctx.fillStyle = '#a3e635';
+            ctx.beginPath();
+            ctx.arc(wx, wy, 1.15, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        ctx.restore();
     }
     ctx.restore(); // End rotated back layer
 
@@ -779,6 +1382,16 @@ export function drawGirlCharacter(ctx, characterId, ch, opts = {}) {
             ly1 = -5 - 12.5 * leapOpen;
             lx2 = 4.8 + 18.5 * leapOpen;
             ly2 = -5 - 13.5 * leapOpen;
+        } else if (ridingScooter) {
+            lx1 = -5.5;
+            ly1 = -7.5;
+            lx2 = 5.5;
+            ly2 = -7.5;
+        } else if (isSkiing) {
+            lx1 = -5.2;
+            ly1 = -4.2;
+            lx2 = 5.2;
+            ly2 = -4.2;
         } else if (!onGround) {
             lx1 = -7.5;
             ly1 = -5;
@@ -791,14 +1404,13 @@ export function drawGirlCharacter(ctx, characterId, ch, opts = {}) {
             ly2 = -2.2 - legLift * 0.2;
         }
 
-        if (isBoy) {
-            // John & Michael: summer board shorts + bare lower legs + sporty beach sneakers
-            const shortFill = spec.id === 'john' ? '#2563eb' : '#fb923c';
-            const shortHatch = spec.id === 'john' ? '#1d4ed8' : '#ea580c';
+        if (isBoy && (!spec.style || spec.style.shorts)) {
+            // Boys in shorts (John, Michael, Jim): summer board shorts + bare lower legs + sneakers
+            const shortFill = spec.style?.legFill || (spec.id === 'john' ? '#2563eb' : '#fb923c');
+            const shortHatch = spec.style?.legHatch || (spec.id === 'john' ? '#1d4ed8' : '#ea580c');
             const drawBeachLeg = (hx, px, py, seed) => {
                 const kneeX = hx + (px - hx) * 0.48;
                 const kneeY = hipY + (py - hipY) * 0.48;
-                // Board-short leg segment down to knee
                 sketchPolygon(
                     ctx,
                     [
@@ -814,11 +1426,9 @@ export function drawGirlCharacter(ctx, characterId, ch, opts = {}) {
                     0.35,
                     shortHatch
                 );
-                // Side sport stripe on board shorts
                 ctx.strokeStyle = '#ffffff';
                 ctx.lineWidth = 1.05;
                 sketchLine(ctx, hx - 2.3, hipY + 1.5, kneeX - 2.1, kneeY - 1, seed + 2, 0.2);
-                // Bare summer lower leg down to ankle
                 sketchPolygon(
                     ctx,
                     [
@@ -828,21 +1438,92 @@ export function drawGirlCharacter(ctx, characterId, ch, opts = {}) {
                         [px - 2.2, py - 1.5],
                     ],
                     seed + 3,
-                    '#fde8d4',
+                    skinFill,
                     PENCIL,
                     1.25,
                     0.3,
-                    '#f3d2b6'
+                    skinHatch
                 );
             };
             drawBeachLeg(-4.2, lx1, ly1, spec.id === 'john' ? 541 : 561);
             drawBeachLeg(4.2, lx2, ly2, spec.id === 'john' ? 542 : 562);
-            if (spec.id === 'john') {
+            if (spec.style) {
+                drawBoyShoe(ctx, lx1, ly1 + 0.4, spec.style.shoeFill, spec.style.shoeAccent, 595);
+                drawBoyShoe(ctx, lx2, ly2 + 0.4, spec.style.shoeFill, spec.style.shoeAccent, 596);
+            } else if (spec.id === 'john') {
                 drawBoyShoe(ctx, lx1, ly1 + 0.4, '#2563eb', '#93c5fd', 545);
                 drawBoyShoe(ctx, lx2, ly2 + 0.4, '#2563eb', '#93c5fd', 546);
             } else {
                 drawBoyShoe(ctx, lx1, ly1 + 0.4, '#0d9488', '#99f6e4', 565);
                 drawBoyShoe(ctx, lx2, ly2 + 0.4, '#0d9488', '#99f6e4', 566);
+            }
+        } else if (spec.style) {
+            const { legFill, legHatch, shoeFill, shoeAccent } = spec.style;
+            const halfWTop = isBoy ? 3.2 : 2.7;
+            const halfWBot = isBoy ? 2.6 : 2.2;
+            const drawStyledLeg = (hx, px, py, seed) => {
+                sketchPolygon(
+                    ctx,
+                    [
+                        [hx - halfWTop, hipY],
+                        [hx + halfWTop, hipY],
+                        [px + halfWBot, py - 1],
+                        [px - halfWBot, py - 1],
+                    ],
+                    seed,
+                    legFill,
+                    PENCIL,
+                    1.35,
+                    0.36,
+                    legHatch
+                );
+            };
+            drawStyledLeg(-4.2, lx1, ly1, 591);
+            drawStyledLeg(4.2, lx2, ly2, 592);
+            drawBoyShoe(ctx, lx1, ly1 + 0.4, shoeFill, shoeAccent, 595);
+            drawBoyShoe(ctx, lx2, ly2 + 0.4, shoeFill, shoeAccent, 596);
+            if (isSkiing) {
+                ctx.save();
+                // Sleek rose-pink & teal twin-tip skis with upturned tips & snow spray
+                ctx.strokeStyle = PENCIL;
+                ctx.lineWidth = 3.6;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(-18, -1.8);
+                ctx.lineTo(19, -1.8);
+                ctx.quadraticCurveTo(22.5, -2.1, 24, -5.5);
+                ctx.stroke();
+
+                ctx.strokeStyle = '#f472b6';
+                ctx.lineWidth = 2.0;
+                ctx.stroke();
+
+                ctx.strokeStyle = '#14b8a6';
+                ctx.lineWidth = 1.3;
+                ctx.beginPath();
+                ctx.moveTo(-10, -1.8);
+                ctx.lineTo(14, -1.8);
+                ctx.stroke();
+
+                // Bindings under boots
+                ctx.fillStyle = '#ffffff';
+                ctx.strokeStyle = PENCIL_LIGHT;
+                ctx.lineWidth = 0.85;
+                ctx.fillRect(-7.5, -4.4, 4.5, 2.5);
+                ctx.strokeRect(-7.5, -4.4, 4.5, 2.5);
+                ctx.fillRect(3.0, -4.4, 4.5, 2.5);
+                ctx.strokeRect(3.0, -4.4, 4.5, 2.5);
+
+                // Snow spray puffs kicked up behind skis when moving
+                if (Math.abs(ch.vx || 0) > 20 && onGround) {
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+                    for (let p = 0; p < 3; p++) {
+                        ctx.beginPath();
+                        ctx.arc(-19 - p * 4.5, -2.5 - ((p % 2) * 2.5), 2.3 - p * 0.4, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+                ctx.restore();
             }
         } else if (spec.id === 'sandy' || spec.id === 'emily') {
             const isSandy = spec.id === 'sandy';
@@ -898,7 +1579,7 @@ export function drawGirlCharacter(ctx, characterId, ch, opts = {}) {
             drawAsicsShoe(ctx, lx1, ly1 + 0.5, 505);
             drawAsicsShoe(ctx, lx2, ly2 + 0.5, 506);
         } else {
-            // Antonella: relaxed stylish cuffed denim jeans
+            // Antonella: dark brown jeans with rolled warm-brown cuff
             const drawJeanLeg = (hx, px, py, seed) => {
                 const pts = [
                     [hx - 3.3, hipY],
@@ -906,20 +1587,61 @@ export function drawGirlCharacter(ctx, characterId, ch, opts = {}) {
                     [px + 3.0, py - 3.5],
                     [px - 3.0, py - 3.5],
                 ];
-                sketchPolygon(ctx, pts, seed, '#93c5fd', PENCIL, 1.35, 0.38, '#60a5fa');
-                // Rolled lighter denim cuff
+                sketchPolygon(ctx, pts, seed, '#5c3a21', PENCIL, 1.35, 0.38, '#3f2614');
                 const cuff = [
                     [px - 3.1, py - 3.6],
                     [px + 3.1, py - 3.6],
                     [px + 3.0, py - 1.2],
                     [px - 3.0, py - 1.2],
                 ];
-                sketchPolygon(ctx, cuff, seed + 4, '#dbeafe', PENCIL, 1.05, 0.2);
+                sketchPolygon(ctx, cuff, seed + 4, '#785134', PENCIL, 1.05, 0.2);
             };
             drawJeanLeg(-4.2, lx1, ly1, 521);
             drawJeanLeg(4.2, lx2, ly2, 522);
             drawCasualSneaker(ctx, lx1, ly1 + 0.4, 525);
             drawCasualSneaker(ctx, lx2, ly2 + 0.4, 526);
+        }
+
+        // Unfolded electric kick scooter beneath Manuel's feet when activated via X
+        if (ridingScooter) {
+            ctx.save();
+            // Sleek charcoal deck with glowing electric-lime side strip
+            sketchRoundedRect(ctx, -15, -7.8, 30, 3.4, 1.5, 597, '#1e293b', PENCIL, 1.25);
+            ctx.fillStyle = '#a3e635';
+            ctx.fillRect(-12, -6.7, 24, 1.3);
+            // Angled steering column/stem + LED headlight + handlebar grips
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 2.6;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(14.5, -6.5);
+            ctx.lineTo(11.5, -37);
+            ctx.stroke();
+            ctx.fillStyle = '#fef08a';
+            ctx.beginPath();
+            ctx.arc(13.2, -33.5, 1.65, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 2.8;
+            ctx.beginPath();
+            ctx.moveTo(8.5, -37);
+            ctx.lineTo(14.5, -37);
+            ctx.stroke();
+            // Front & rear rubber tires with electric-lime hubs
+            for (const wx of [-14, 15]) {
+                sketchEllipse(ctx, wx, -3.5, 3.8, 3.8, 598 + wx, '#0f172a', PENCIL, 1.2, 0.15);
+                ctx.fillStyle = '#a3e635';
+                ctx.beginPath();
+                ctx.arc(wx, -3.5, 1.6, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#ecfccb';
+                ctx.lineWidth = 0.85;
+                ctx.beginPath();
+                ctx.moveTo(wx, -3.5);
+                ctx.lineTo(wx + Math.cos(walkPhase * 1.8) * 1.4, -3.5 + Math.sin(walkPhase * 1.8) * 1.4);
+                ctx.stroke();
+            }
+            ctx.restore();
         }
     }
 
@@ -943,7 +1665,7 @@ export function drawGirlCharacter(ctx, characterId, ch, opts = {}) {
         const backElbowY = lerp(-38 - bodyBob, shoulderY - 6, kd.holdHead);
         sketchLine(ctx, -6.5, shoulderY, backElbowX, backElbowY, 405, 0.25);
         sketchLine(ctx, backElbowX, backElbowY, backHandX, backHandY, 406, 0.25);
-        sketchEllipse(ctx, backHandX, backHandY, 2.7, 2.4, 407, '#fde8d4', PENCIL, 1.2, 0.22);
+        sketchEllipse(ctx, backHandX, backHandY, 2.7, 2.4, 407, handSkin, PENCIL, 1.2, 0.22);
     } else if (isSandyDancing) {
         const backElbowX = -14.5 - 2 * leapOpen;
         const backElbowY = shoulderY - 5 * leapOpen;
@@ -951,38 +1673,115 @@ export function drawGirlCharacter(ctx, characterId, ch, opts = {}) {
         const backHandY = -47 - bodyBob - 11 * leapOpen;
         sketchLine(ctx, -6.5, shoulderY, backElbowX, backElbowY, 405, 0.3);
         sketchLine(ctx, backElbowX, backElbowY, backHandX, backHandY, 406, 0.3);
-        sketchEllipse(ctx, backHandX, backHandY, 2.7, 2.4, 407, '#fde8d4', PENCIL, 1.2, 0.22);
+        sketchEllipse(ctx, backHandX, backHandY, 2.7, 2.4, 407, handSkin, PENCIL, 1.2, 0.22);
+    } else if (usingPhone && !cheering) {
+        const phoneHandX = 11.0;
+        const phoneHandY = -35.5 - bodyBob * 0.4;
+        sketchLine(ctx, -6.5, shoulderY, phoneHandX, phoneHandY, 405, 0.3);
+        sketchEllipse(ctx, phoneHandX, phoneHandY, 2.7, 2.4, 406, handSkin, PENCIL, 1.2, 0.22);
+    } else if (isSkiing) {
+        const skiPoleBackHandX = cheering ? -14 : -9;
+        const skiPoleBackHandY = cheering ? -57 - bodyBob : -31 - bodyBob;
+        sketchLine(ctx, -6.5, shoulderY, skiPoleBackHandX, skiPoleBackHandY, 405, 0.3);
+        // Back ski pole extending down-back to the snow
+        if (!cheering) {
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 1.45;
+            ctx.beginPath();
+            ctx.moveTo(skiPoleBackHandX, skiPoleBackHandY);
+            ctx.lineTo(-20, -2.5);
+            ctx.stroke();
+            ctx.fillStyle = '#f472b6';
+            ctx.beginPath();
+            ctx.arc(-18.5, -5.2, 2.1, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        sketchEllipse(ctx, skiPoleBackHandX, skiPoleBackHandY, 2.7, 2.4, 406, handSkin, PENCIL, 1.2, 0.22);
     } else {
-        const backHandX = cheering ? -14 : -10 - armSwing * 0.55;
-        const backHandY = cheering ? -57 - bodyBob : -31 - bodyBob;
+        const backHandX = cheering ? -14 : (ridingScooter ? -8 : -10 - armSwing * 0.55);
+        const backHandY = cheering ? -57 - bodyBob : (ridingScooter ? -32 - bodyBob * 0.3 : -31 - bodyBob);
         sketchLine(ctx, -6.5, shoulderY, backHandX, backHandY, 405, 0.35);
-        sketchEllipse(ctx, backHandX, backHandY, 2.7, 2.4, 406, '#fde8d4', PENCIL, 1.2, 0.22);
+        sketchEllipse(ctx, backHandX, backHandY, 2.7, 2.4, 406, handSkin, PENCIL, 1.2, 0.22);
     }
 
     // 5. Torso & Casual / Athletic / Beach Tops
     if (isBoy) {
+        const st = spec.style;
         const isJohn = spec.id === 'john';
-        const teeFill = isJohn ? '#f87171' : '#38bdf8';
-        const teeHatch = isJohn ? '#ef4444' : '#0284c7';
-        const stripeFill = isJohn ? '#ffffff' : '#fde047';
-        const shortWaist = isJohn ? '#2563eb' : '#fb923c';
-        const shortWaistHatch = isJohn ? '#1d4ed8' : '#ea580c';
-        const topPts = [
-            [-7.4, -47 - bodyBob],
-            [7.4, -47 - bodyBob],
-            [8.2, -25 - bodyBob],
-            [-8.2, -25 - bodyBob],
-        ];
+        const teeFill = st ? st.topFill : (isJohn ? '#f87171' : '#38bdf8');
+        const teeHatch = st ? st.topHatch : (isJohn ? '#ef4444' : '#0284c7');
+        const stripeFill = st ? st.stripeFill : (isJohn ? '#ffffff' : '#fde047');
+        const shortWaist = st ? st.legFill : (isJohn ? '#2563eb' : '#fb923c');
+        const shortWaistHatch = st ? st.legHatch : (isJohn ? '#1d4ed8' : '#ea580c');
+        const topPts = st?.snowJacket
+            ? [
+                [-8.4, -47.2 - bodyBob],
+                [8.4, -47.2 - bodyBob],
+                [9.2, -24.2 - bodyBob],
+                [-9.2, -24.2 - bodyBob],
+            ]
+            : [
+                [-7.4, -47 - bodyBob],
+                [7.4, -47 - bodyBob],
+                [8.2, -25 - bodyBob],
+                [-8.2, -25 - bodyBob],
+            ];
         sketchPolygon(ctx, topPts, isJohn ? 640 : 660, teeFill, PENCIL, 1.5, 0.55, teeHatch);
-        // Bright summer stripe across tee chest
-        const stripePts = [
-            [-7.7, -38 - bodyBob],
-            [7.7, -38 - bodyBob],
-            [7.9, -33.5 - bodyBob],
-            [-7.9, -33.5 - bodyBob],
-        ];
-        sketchPolygon(ctx, stripePts, isJohn ? 643 : 663, stripeFill, PENCIL_LIGHT, 0.9, 0.2);
-        // Board shorts waistband
+        if (st?.snowJacket) {
+            // Quilted puffer snow jacket seams, center zipper & fluffy fur collar
+            ctx.strokeStyle = teeHatch;
+            ctx.lineWidth = 1.05;
+            ctx.beginPath();
+            ctx.moveTo(-8.5, -39.5 - bodyBob);
+            ctx.lineTo(8.5, -39.5 - bodyBob);
+            ctx.moveTo(-8.8, -32.0 - bodyBob);
+            ctx.lineTo(8.8, -32.0 - bodyBob);
+            ctx.stroke();
+            ctx.strokeStyle = st.jacketZip || '#1e3a8a';
+            ctx.lineWidth = 1.3;
+            ctx.beginPath();
+            ctx.moveTo(0, -45.5 - bodyBob);
+            ctx.lineTo(0, -25.0 - bodyBob);
+            ctx.stroke();
+            sketchRoundedRect(ctx, -6.5, -48.6 - bodyBob, 13.0, 4.4, 2.2, 664, st.jacketFur || '#eff6ff', PENCIL, 1.15);
+        } else if (st?.beltColor) {
+            // Martial-arts gi crossover lapel & tied black belt
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(-3.4, -46.8 - bodyBob);
+            ctx.lineTo(2.4, -29.5 - bodyBob);
+            ctx.moveTo(3.4, -46.8 - bodyBob);
+            ctx.lineTo(-1.2, -37.0 - bodyBob);
+            ctx.stroke();
+            sketchPolygon(ctx, [[-8.2, -29.8 - bodyBob], [8.2, -29.8 - bodyBob], [8.3, -26.5 - bodyBob], [-8.3, -26.5 - bodyBob]], 665, st.beltColor, PENCIL, 1.2, 0.2);
+            sketchPolygon(ctx, [[-2.0, -26.5 - bodyBob], [0.2, -26.5 - bodyBob], [-1.2, -21.2 - bodyBob], [-3.2, -21.8 - bodyBob]], 667, st.beltColor, PENCIL, 1.0, 0.2);
+            sketchPolygon(ctx, [[0.4, -26.5 - bodyBob], [2.4, -26.5 - bodyBob], [3.6, -21.5 - bodyBob], [1.4, -21.0 - bodyBob]], 668, st.beltColor, PENCIL, 1.0, 0.2);
+        } else if (st?.planetEmblem) {
+            // Planet emblem with diagonal orbital ring for space-loving Jim
+            ctx.save();
+            ctx.fillStyle = '#fde047';
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.05;
+            ctx.beginPath();
+            ctx.arc(0.4, -36 - bodyBob, 3.6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.strokeStyle = '#67e8f9';
+            ctx.lineWidth = 1.25;
+            ctx.beginPath();
+            ctx.ellipse(0.4, -36 - bodyBob, 6.2, 1.9, -0.35, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+        } else if (stripeFill) {
+            const stripePts = [
+                [-7.7, -38 - bodyBob],
+                [7.7, -38 - bodyBob],
+                [7.9, -33.5 - bodyBob],
+                [-7.9, -33.5 - bodyBob],
+            ];
+            sketchPolygon(ctx, stripePts, isJohn ? 643 : 663, stripeFill, PENCIL_LIGHT, 0.9, 0.2);
+        }
         const bandPts = [
             [-8.2, -26 - bodyBob],
             [8.2, -26 - bodyBob],
@@ -990,6 +1789,75 @@ export function drawGirlCharacter(ctx, characterId, ch, opts = {}) {
             [-8.4, -22 - bodyBob],
         ];
         sketchPolygon(ctx, bandPts, isJohn ? 646 : 666, shortWaist, PENCIL, 1.3, 0.35, shortWaistHatch);
+        if (hasScooter && !ridingScooter) {
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 2.1;
+            sketchLine(ctx, -6.8, -46.5 - bodyBob, 5.2, -26 - bodyBob, 669, 0.2);
+        }
+    } else if (spec.style) {
+        const { topFill, topHatch, collar, stripeFill, leatherJacket, snowJacket, jacketFur, jacketZip, legFill, legHatch } = spec.style;
+        const topPts = snowJacket
+            ? [
+                [-8.2, -47.2 - bodyBob],
+                [8.2, -47.2 - bodyBob],
+                [9.0, -24.2 - bodyBob],
+                [-9.0, -24.2 - bodyBob],
+            ]
+            : [
+                [-7.0, -47 - bodyBob],
+                [7.0, -47 - bodyBob],
+                [8.1, -24.5 - bodyBob],
+                [-8.1, -24.5 - bodyBob],
+            ];
+        sketchPolygon(ctx, topPts, 690, topFill, PENCIL, 1.5, 0.52, topHatch);
+        if (snowJacket) {
+            ctx.strokeStyle = topHatch;
+            ctx.lineWidth = 1.05;
+            ctx.beginPath();
+            ctx.moveTo(-8.3, -39.5 - bodyBob);
+            ctx.lineTo(8.3, -39.5 - bodyBob);
+            ctx.moveTo(-8.6, -32.0 - bodyBob);
+            ctx.lineTo(8.6, -32.0 - bodyBob);
+            ctx.stroke();
+            ctx.strokeStyle = jacketZip || '#be185d';
+            ctx.lineWidth = 1.3;
+            ctx.beginPath();
+            ctx.moveTo(0, -45.5 - bodyBob);
+            ctx.lineTo(0, -25.0 - bodyBob);
+            ctx.stroke();
+            sketchRoundedRect(ctx, -6.3, -48.6 - bodyBob, 12.6, 4.4, 2.2, 691, jacketFur || '#fdf2f8', PENCIL, 1.15);
+        } else if (leatherJacket) {
+            const leftPanel = [
+                [-7.6, -47 - bodyBob],
+                [-2.1, -47 - bodyBob],
+                [-2.5, -24.8 - bodyBob],
+                [-8.8, -24.8 - bodyBob],
+            ];
+            const rightPanel = [
+                [2.2, -47 - bodyBob],
+                [7.6, -47 - bodyBob],
+                [8.8, -24.8 - bodyBob],
+                [2.6, -24.8 - bodyBob],
+            ];
+            sketchPolygon(ctx, leftPanel, 695, '#1f2937', PENCIL, 1.4, 0.42, '#09090b');
+            sketchPolygon(ctx, rightPanel, 696, '#1f2937', PENCIL, 1.4, 0.42, '#09090b');
+            // Notched leather jacket lapels + fine silver zipper edges
+            sketchPolygon(ctx, [[-4.8, -46.8 - bodyBob], [-2.1, -46.8 - bodyBob], [-2.3, -40.5 - bodyBob], [-5.4, -42.5 - bodyBob]], 697, '#374151', PENCIL, 1.0, 0.2);
+            sketchPolygon(ctx, [[2.2, -46.8 - bodyBob], [4.9, -46.8 - bodyBob], [5.4, -42.5 - bodyBob], [2.4, -40.5 - bodyBob]], 698, '#374151', PENCIL, 1.0, 0.2);
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 0.85;
+            ctx.beginPath();
+            ctx.moveTo(-2.4, -40.5 - bodyBob);
+            ctx.lineTo(-2.5, -25.2 - bodyBob);
+            ctx.moveTo(2.5, -40.5 - bodyBob);
+            ctx.lineTo(2.6, -25.2 - bodyBob);
+            ctx.stroke();
+        } else if (collar) {
+            sketchPolygon(ctx, [[-3.3, -47 - bodyBob], [3.5, -47 - bodyBob], [1.7, -41.5 - bodyBob], [-1.7, -41.5 - bodyBob]], 692, collar, PENCIL_LIGHT, 1.0, 0.2);
+        } else if (stripeFill) {
+            sketchPolygon(ctx, [[-7.4, -38.5 - bodyBob], [7.4, -38.5 - bodyBob], [7.6, -34.2 - bodyBob], [-7.6, -34.2 - bodyBob]], 693, stripeFill, PENCIL_LIGHT, 0.9, 0.2);
+        }
+        sketchPolygon(ctx, [[-8.0, -25.8 - bodyBob], [8.0, -25.8 - bodyBob], [8.0, -22 - bodyBob], [-8.0, -22 - bodyBob]], 694, legFill, PENCIL, 1.25, 0.3, legHatch);
     } else if (spec.id === 'sandy') {
         // Sandy: pastel-lavender sweater with crisp white collar & plum leggings waistband (no backpack strap)
         const topPts = [
@@ -1013,14 +1881,14 @@ export function drawGirlCharacter(ctx, characterId, ch, opts = {}) {
         sketchPolygon(ctx, [[-2.6, -46.5 - bodyBob], [3.0, -46.5 - bodyBob], [1.5, -37.5 - bodyBob], [-1.3, -37.5 - bodyBob]], 682, '#ffffff', PENCIL_LIGHT, 1.0, 0.2);
         sketchPolygon(ctx, [[-8.2, -25.6 - bodyBob], [8.2, -25.6 - bodyBob], [8.2, -22 - bodyBob], [-8.2, -22 - bodyBob]], 684, '#0d9488', PENCIL, 1.25, 0.3, '#0f766e');
     } else if (isHelena) {
-        // Fitted sporty pastel-mint tee & yoga waistband
+        // Warm beige tee & dark athletic yoga waistband (no schoolbag strap)
         const topPts = [
             [-6.6, -47 - bodyBob],
             [6.6, -47 - bodyBob],
             [7.4, -24.5 - bodyBob],
             [-7.4, -24.5 - bodyBob],
         ];
-        sketchPolygon(ctx, topPts, 600, '#a7f3d0', PENCIL, 1.5, 0.55, '#6ee7b7');
+        sketchPolygon(ctx, topPts, 600, '#e7d5be', PENCIL, 1.5, 0.52, '#c9ae8c');
         // Dark athletic yoga waistband
         const bandPts = [
             [-7.6, -26 - bodyBob],
@@ -1029,46 +1897,60 @@ export function drawGirlCharacter(ctx, characterId, ch, opts = {}) {
             [-7.8, -22 - bodyBob],
         ];
         sketchPolygon(ctx, bandPts, 603, '#334155', PENCIL, 1.25, 0.3, '#1e293b');
-        // Backpack shoulder strap across front chest
-        ctx.strokeStyle = '#6366f1';
-        ctx.lineWidth = 2.2;
-        sketchLine(ctx, -4.5, -46.5 - bodyBob, -5.2, -26 - bodyBob, 607, 0.25);
     } else {
-        // Antonella: casual stylish pastel-rose cardigan top with white tee peeking out & denim waistband
-        const topPts = [
-            [-7.2, -46.5 - bodyBob],
-            [7.2, -46.5 - bodyBob],
-            [8.8, -24.5 - bodyBob],
-            [-8.8, -24.5 - bodyBob],
+        // Antonella: warm beige blouse with open leopard-style jacket & dark brown jeans waist
+        const blousePts = [
+            [-6.8, -46.5 - bodyBob],
+            [6.8, -46.5 - bodyBob],
+            [8.2, -24.5 - bodyBob],
+            [-8.2, -24.5 - bodyBob],
         ];
-        sketchPolygon(ctx, topPts, 620, '#fecdd3', PENCIL, 1.5, 0.55, '#fda4af');
-        // Cream collar / stylish layered tee peek + tiny collar bow
-        const teePts = [
-            [-2.8, -46.5 - bodyBob],
-            [3.2, -46.5 - bodyBob],
-            [1.6, -38 - bodyBob],
-            [-1.2, -38 - bodyBob],
+        sketchPolygon(ctx, blousePts, 620, '#e8d5bc', PENCIL, 1.45, 0.45, '#d1b796');
+        // Open leopard-print jacket panels framing the center beige blouse
+        const leftJacket = [
+            [-7.4, -46.8 - bodyBob],
+            [-2.2, -46.8 - bodyBob],
+            [-2.5, -24.8 - bodyBob],
+            [-8.8, -24.8 - bodyBob],
         ];
-        sketchPolygon(ctx, teePts, 623, '#ffffff', PENCIL_LIGHT, 1.0, 0.2);
-        // Denim waist
+        const rightJacket = [
+            [2.4, -46.8 - bodyBob],
+            [7.4, -46.8 - bodyBob],
+            [8.8, -24.8 - bodyBob],
+            [2.7, -24.8 - bodyBob],
+        ];
+        sketchPolygon(ctx, leftJacket, 621, '#d4a359', PENCIL, 1.35, 0.38, '#b5823b');
+        sketchPolygon(ctx, rightJacket, 622, '#d4a359', PENCIL, 1.35, 0.38, '#b5823b');
+        // Leopard rosettes on both jacket panels
+        const spots = [
+            [-5.6, -42], [-4.1, -36.5], [-6.2, -31.5], [-4.5, -27],
+            [5.2, -42.5], [4.5, -36], [6.1, -30.5], [4.7, -27],
+        ];
+        for (const [sx, syOff] of spots) {
+            const sy = syOff - bodyBob;
+            ctx.fillStyle = '#92400e';
+            ctx.beginPath();
+            ctx.ellipse(sx, sy, 1.45, 1.15, 0.3, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#451a03';
+            ctx.lineWidth = 0.95;
+            ctx.stroke();
+        }
+        // Dark brown jeans waist
         const waistPts = [
             [-8.4, -25.5 - bodyBob],
             [8.4, -25.5 - bodyBob],
             [8.2, -22 - bodyBob],
             [-8.2, -22 - bodyBob],
         ];
-        sketchPolygon(ctx, waistPts, 625, '#93c5fd', PENCIL, 1.25, 0.3, '#60a5fa');
-        // Backpack strap across front chest
-        ctx.strokeStyle = '#d97706';
-        ctx.lineWidth = 2.1;
-        sketchLine(ctx, -4.4, -46 - bodyBob, -5.2, -25.5 - bodyBob, 628, 0.25);
+        sketchPolygon(ctx, waistPts, 625, '#5c3a21', PENCIL, 1.25, 0.32, '#3f2614');
     }
 
     // 6. Head & Face
     drawGirlHeadAndFace(
         ctx,
         hy,
-        lookTarget,
+        usingPhone ? { x: ch.x + ch.facing * 16, y: ch.y - 34 } : lookTarget,
         ch,
         spec,
         bodyBob,
@@ -1083,7 +1965,104 @@ export function drawGirlCharacter(ctx, characterId, ch, opts = {}) {
     );
 
     // 7. Front Hair / Bangs
-    if (spec.id === 'john') {
+    if (spec.style) {
+        const { hairFill, hairHatch, hairStyle, hairClip, headband } = spec.style;
+        const traceStyledFront = () => {
+            ctx.beginPath();
+            if (hairStyle === 'boySpiky') {
+                ctx.moveTo(-11.4, hy - 3.0);
+                ctx.quadraticCurveTo(-12.5, hy - 12.5, -6.5, hy - 15.2);
+                ctx.lineTo(-4.0, hy - 17.8);
+                ctx.lineTo(0.2, hy - 14.8);
+                ctx.lineTo(4.2, hy - 17.4);
+                ctx.lineTo(6.8, hy - 13.6);
+                ctx.quadraticCurveTo(12.2, hy - 12.2, 11.6, hy - 4.2);
+                ctx.quadraticCurveTo(6.8, hy - 7.2, 2.2, hy - 5.4);
+                ctx.quadraticCurveTo(-3.8, hy - 7.6, -11.4, hy - 3.0);
+                ctx.closePath();
+            } else if (hairStyle === 'boySwept') {
+                ctx.moveTo(-11.4, hy - 3.5);
+                ctx.bezierCurveTo(-12.2, hy - 14.5, -2.5, hy - 16.5, 4.5, hy - 14.2);
+                ctx.quadraticCurveTo(10.8, hy - 15.2, 12.2, hy - 6.2);
+                ctx.quadraticCurveTo(11.6, hy - 3.0, 9.2, hy - 4.8);
+                ctx.quadraticCurveTo(4.6, hy - 7.8, -0.5, hy - 6.2);
+                ctx.quadraticCurveTo(-5.8, hy - 8.4, -11.4, hy - 3.5);
+                ctx.closePath();
+            } else if (hairStyle === 'boyCurly') {
+                ctx.moveTo(-11.8, hy - 3.0);
+                ctx.quadraticCurveTo(-13.8, hy - 10.5, -7.8, hy - 13.5);
+                ctx.quadraticCurveTo(-4.0, hy - 17.2, 0.4, hy - 14.2);
+                ctx.quadraticCurveTo(4.8, hy - 17.0, 9.2, hy - 13.2);
+                ctx.quadraticCurveTo(13.6, hy - 10.0, 11.8, hy - 3.2);
+                ctx.quadraticCurveTo(8.0, hy - 6.0, 4.4, hy - 4.4);
+                ctx.quadraticCurveTo(0.8, hy - 6.8, -2.5, hy - 4.6);
+                ctx.quadraticCurveTo(-6.8, hy - 6.8, -11.8, hy - 3.0);
+                ctx.closePath();
+            } else if (hairStyle === 'curly') {
+                ctx.moveTo(-11.5, hy - 2.5);
+                ctx.quadraticCurveTo(-13.2, hy - 10, -7, hy - 12.8);
+                ctx.quadraticCurveTo(-3, hy - 15.5, 1.5, hy - 13.2);
+                ctx.quadraticCurveTo(6.5, hy - 15.2, 10.5, hy - 11.2);
+                ctx.quadraticCurveTo(13.2, hy - 7.5, 11.5, hy - 2.5);
+                ctx.quadraticCurveTo(8.2, hy - 5.2, 5.2, hy - 4.2);
+                ctx.quadraticCurveTo(1.5, hy - 6.5, -1.8, hy - 4.5);
+                ctx.quadraticCurveTo(-6.2, hy - 6.5, -11.5, hy - 2.5);
+                ctx.closePath();
+            } else {
+                // Girl bangs (Penny, Sera, Christina)
+                ctx.moveTo(-10.8, hy - 2.5);
+                ctx.quadraticCurveTo(-10.2, hy - 13.5, 1.2, hy - 13);
+                ctx.quadraticCurveTo(11.4, hy - 12, 11.6, hy - 3);
+                ctx.quadraticCurveTo(5.8, hy - 6.2, 2.0, hy - 6.8);
+                ctx.quadraticCurveTo(-3.8, hy - 4.8, -10.8, hy - 2.5);
+                ctx.closePath();
+            }
+        };
+        ctx.save();
+        ctx.save();
+        traceStyledFront();
+        ctx.fillStyle = hairFill;
+        ctx.fill();
+        ctx.clip();
+        pencilHatchClip(ctx, -13, hy - 18, 13, hy - 2, hairHatch, 890, 3.3, 0.44);
+        ctx.restore();
+        traceStyledFront();
+        ctx.strokeStyle = PENCIL;
+        ctx.lineWidth = 1.42;
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+        if (headband) {
+            ctx.strokeStyle = headband;
+            ctx.lineWidth = 2.3;
+            ctx.beginPath();
+            ctx.arc(0.5, hy - 3, 11.4, Math.PI * 1.16, Math.PI * 1.84);
+            ctx.stroke();
+        }
+        if (hairClip) {
+            ctx.fillStyle = hairClip;
+            ctx.strokeStyle = PENCIL_LIGHT;
+            ctx.lineWidth = 0.9;
+            ctx.beginPath();
+            ctx.ellipse(-6.2, hy - 7.8, 2.8, 1.7, -0.25, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+        }
+        if (isSkiing) {
+            // Reflective cyan ski goggles worn across Sera's brow/eyes
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(-11.4, hy - 3.6, 22.8, 2.2);
+            sketchRoundedRect(ctx, -7.8, hy - 4.4, 17.6, 7.0, 2.8, 895, '#38bdf8', '#0f172a', 1.25);
+            ctx.strokeStyle = '#e0f2fe';
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.moveTo(-4.8, hy - 2.6);
+            ctx.lineTo(1.2, hy + 0.8);
+            ctx.moveTo(2.4, hy - 2.8);
+            ctx.lineTo(6.2, hy - 0.6);
+            ctx.stroke();
+        }
+        ctx.restore();
+    } else if (spec.id === 'john') {
         // John: tousled light-brown boy hair with swept front tuft
         const traceJohnHair = () => {
             ctx.beginPath();
@@ -1220,12 +2199,6 @@ export function drawGirlCharacter(ctx, characterId, ch, opts = {}) {
         ctx.strokeStyle = PENCIL;
         ctx.lineWidth = 1.4;
         ctx.stroke();
-        // Mint sporty headband
-        ctx.strokeStyle = '#6ee7b7';
-        ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        ctx.arc(0.5, hy - 3, 11.4, Math.PI * 1.16, Math.PI * 1.84);
-        ctx.stroke();
         ctx.restore();
     } else {
         const traceAntonellaBangs = () => {
@@ -1284,7 +2257,7 @@ export function drawGirlCharacter(ctx, characterId, ch, opts = {}) {
 
         sketchLine(ctx, 5.8, shoulderY, frontElbowX, frontElbowY, 870, 0.25);
         sketchLine(ctx, frontElbowX, frontElbowY, frontHandX, frontHandY, 872, 0.25);
-        sketchEllipse(ctx, frontHandX, frontHandY, 2.7, 2.4, 871, '#fde8d4', PENCIL, 1.2, 0.22);
+        sketchEllipse(ctx, frontHandX, frontHandY, 2.7, 2.4, 871, handSkin, PENCIL, 1.2, 0.22);
     } else if (isSandyDancing) {
         const frontElbowX = 14.5 + 2 * leapOpen;
         const frontElbowY = shoulderY - 5 * leapOpen;
@@ -1292,10 +2265,33 @@ export function drawGirlCharacter(ctx, characterId, ch, opts = {}) {
         const frontHandY = -47 - bodyBob - 12 * leapOpen;
         sketchLine(ctx, 5.8, shoulderY, frontElbowX, frontElbowY, 870, 0.3);
         sketchLine(ctx, frontElbowX, frontElbowY, frontHandX, frontHandY, 872, 0.3);
-        sketchEllipse(ctx, frontHandX, frontHandY, 2.7, 2.4, 871, '#fde8d4', PENCIL, 1.2, 0.22);
+        sketchEllipse(ctx, frontHandX, frontHandY, 2.7, 2.4, 871, handSkin, PENCIL, 1.2, 0.22);
+    } else if (usingPhone && reachTimer <= 0 && !cheering) {
+        // Smartphone held out with glowing calculator screen
+        ctx.save();
+        ctx.translate(13.5, -37.5 - bodyBob * 0.4);
+        ctx.rotate(-0.22);
+        sketchRoundedRect(ctx, -3.2, -5.5, 6.4, 11.0, 1.4, 875, '#1e293b', PENCIL, 1.25);
+        ctx.fillStyle = '#e0f2fe';
+        ctx.fillRect(-2.4, -4.4, 4.8, 8.6);
+        // Calculator readout bar & miniature keypad grid
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(-2.0, -3.9, 4.0, 2.0);
+        for (let r = 0; r < 3; r++) {
+            for (let c = 0; c < 3; c++) {
+                ctx.fillStyle = (r === 2 && c === 2) ? '#f59e0b' : '#38bdf8';
+                ctx.fillRect(-1.8 + c * 1.3, -1.2 + r * 1.55, 0.95, 1.0);
+            }
+        }
+        ctx.restore();
+
+        const frontHandX = 12.2 + Math.sin(hairPhase * 5.5) * 1.1;
+        const frontHandY = -36.5 - bodyBob * 0.4;
+        sketchLine(ctx, 5.8, shoulderY, frontHandX, frontHandY, 870, 0.3);
+        sketchEllipse(ctx, frontHandX, frontHandY, 2.7, 2.4, 871, handSkin, PENCIL, 1.2, 0.22);
     } else {
-        let frontHandX = 10 + armSwing * 0.6;
-        let frontHandY = -31 - bodyBob;
+        let frontHandX = ridingScooter ? 11.5 : 10 + armSwing * 0.6;
+        let frontHandY = ridingScooter ? -36.5 - bodyBob * 0.3 : -31 - bodyBob;
         if (reachTimer > 0) {
             frontHandX = 18;
             frontHandY = -38 - bodyBob;
@@ -1304,7 +2300,20 @@ export function drawGirlCharacter(ctx, characterId, ch, opts = {}) {
             frontHandY = -57 - bodyBob;
         }
         sketchLine(ctx, 5.8, shoulderY, frontHandX, frontHandY, 870, 0.35);
-        sketchEllipse(ctx, frontHandX, frontHandY, 2.7, 2.4, 871, '#fde8d4', PENCIL, 1.2, 0.22);
+        if (isSkiing && reachTimer <= 0 && !cheering) {
+            // Front ski pole gripped in Sera's hand
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(frontHandX, frontHandY);
+            ctx.lineTo(-3, -2.5);
+            ctx.stroke();
+            ctx.fillStyle = '#f472b6';
+            ctx.beginPath();
+            ctx.arc(-1.8, -5.2, 2.1, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        sketchEllipse(ctx, frontHandX, frontHandY, 2.7, 2.4, 871, handSkin, PENCIL, 1.2, 0.22);
     }
 
     ctx.restore(); // End rotated upper front layer
@@ -1579,13 +2588,15 @@ export function renderCharacterPortrait(canvas, characterId) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
 
-    // Pastel oval under each character matching their scene (park grass, beach sand, or schoolyard slate)
+    // Pastel oval under each character matching their scene (park, beach, schoolyard, townSquare, or skiResort)
     const charScene = CHARACTERS[characterId]?.scene || 'park';
     const spotStyle = charScene === 'beach'
         ? { fill: '#fef3c7', stroke: '#d97706' }
         : (charScene === 'schoolyard'
             ? { fill: '#e2e8f0', stroke: '#64748b' }
-            : { fill: '#ecfccb', stroke: '#65a30d' });
+            : (charScene === 'skiResort'
+                ? { fill: '#e0f2fe', stroke: '#0284c7' }
+                : { fill: '#ecfccb', stroke: '#65a30d' }));
     ctx.save();
     ctx.fillStyle = spotStyle.fill;
     ctx.beginPath();
