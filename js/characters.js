@@ -7,7 +7,7 @@ export const CHARACTERS = {
         greekName: 'Έλενα',
         gender: 'girl',
         scene: 'schoolyard',
-        tagline: 'Της αρέσει η Ζωγραφική, η Γλώσσα & τα πικνικ',
+        tagline: 'Της αρέσει η Ζωγραφική, η Γλώσσα & τα πικνίκ',
         heightScale: 1.09,
         slimScale: 0.92,
         speed: 258,
